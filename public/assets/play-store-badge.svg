@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 48" fill="none">
+  <rect width="160" height="48" rx="8" fill="#000000" />
+  <rect x="0.5" y="0.5" width="159" height="47" rx="7.5" stroke="#FFFFFF" stroke-opacity="0.2" />
+  <!-- Google Play icon -->
+  <path d="M14 11.5L24.8 23.3L14 35.1V11.5Z" fill="#2196F3"/>
+  <path d="M28.4 19.6L24.8 23.3L14 11.5L25.8 18.2C26.9 18.8 27.8 19.3 28.4 19.6Z" fill="#4CAF50"/>
+  <path d="M28.4 27.1C27.8 27.4 26.9 27.9 25.8 28.5L14 35.1L24.8 23.3L28.4 27.1Z" fill="#F44336"/>
+  <path d="M33 23.3L28.4 27.1L24.8 23.3L28.4 19.6L33 23.3Z" fill="#FFEB3B"/>
+  <text x="44" y="19" font-family="Roboto, -apple-system, sans-serif" font-size="8.5" font-weight="500" fill="#FFFFFF" letter-spacing="0.5" opacity="0.85">GET IT ON</text>
+  <text x="44" y="34" font-family="Roboto, -apple-system, sans-serif" font-weight="700" font-size="14.5" fill="#FFFFFF">Google Play</text>
+</svg>
