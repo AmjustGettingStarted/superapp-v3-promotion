@@ -56,7 +56,9 @@ html.lenis, html.lenis-smooth {
   overscroll-behavior: contain;
 }
 
-.lenis.lenis-stopped {
+.lenis.lenis-stopped,
+html.lenis-stopped,
+body.lenis-stopped {
   overflow: hidden !important;
 }
 
