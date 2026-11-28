@@ -23,15 +23,19 @@ export function HeroTransitionStage({ onHeaderVisibilityChange }: HeroTransition
   const containerRef = useRef<HTMLDivElement>(null);
   const centerSlotRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
-  const { lenis, pause, resume } = useLenis();
+  const { pause, resume } = useLenis();
 
   // Active view: 'hero' (progress = 0) or 'features' (progress = 1)
   const [activeView, setActiveView] = useState<'hero' | 'features'>('hero');
   const activeViewRef = useRef<'hero' | 'features'>('hero');
-  activeViewRef.current = activeView;
 
-  // Active carousel item index (0..6), defaults to 3 (Hero Phone / Home)
-  const [activeIndex, setActiveIndex] = useState<number>(3);
+  useEffect(() => {
+    activeViewRef.current = activeView;
+  }, [activeView]);
+
+  // Unbounded virtual index for true infinite linear sliding without cross-screen wraps
+  // Default: 3 (Center Hero Phone / Home screen)
+  const [virtualIndex, setVirtualIndex] = useState<number>(3);
   const [isTransitionComplete, setIsTransitionComplete] = useState<boolean>(false);
 
   // Animation lock and cooldown refs to absorb mouse wheel / trackpad momentum
@@ -58,14 +62,21 @@ export function HeroTransitionStage({ onHeaderVisibilityChange }: HeroTransition
     const vh = window.innerHeight;
     const vw = window.innerWidth;
 
-    const cardHeight = Math.min(580, Math.max(320, Math.round(vh * 0.56)));
-    const cardWidth = Math.round(cardHeight * (488 / 1024));
+    let cardHeight = Math.min(580, Math.max(300, Math.round(vh * 0.56)));
+    let cardWidth = Math.round(cardHeight * (488 / 1024));
 
     let step = 280;
-    if (vw < 640) {
-      step = Math.min(210, Math.round(vw * 0.52));
+    if (vw < 768) {
+      // Mobile (< 768px): prevent mockup from crowding screen edges
+      const maxMobileWidth = Math.round(vw * 0.58);
+      if (cardWidth > maxMobileWidth) {
+        cardWidth = maxMobileWidth;
+        cardHeight = Math.round(cardWidth * (1024 / 488));
+      }
+      // Target mobile geometry: clean breathing room and ~1/8th of flanking cards peeking in
+      step = Math.round(vw / 2 + cardWidth * 0.375);
     } else if (vw < 1024) {
-      step = Math.min(260, Math.round(vw * 0.38));
+      step = Math.min(320, Math.round(vw * 0.38));
     } else {
       // Desktop: 5 visible cards. Scale stepX proportionally to cardWidth and available width
       const targetStep = Math.round(cardWidth * 1.12);
@@ -167,24 +178,10 @@ export function HeroTransitionStage({ onHeaderVisibilityChange }: HeroTransition
     ]
   );
 
-  // 4. Center Phone vertical glide
+  // 4. Center Phone & carousel track vertical glide
   const phoneY = useTransform(progress, [0, 1], [startDeltaY, 0]);
-  const centerPhoneScale = useTransform(progress, [0, 1], [1.0, 1.0]);
 
-  // 5. Flanking phones fan outward simultaneously from behind center phone
-  // Immediate flanking phones (diff ±1: scale 0.90, opacity 0.65)
-  const leftPhone1X = useTransform(progress, [0, 1], [0, -dimensions.stepX]);
-  const rightPhone1X = useTransform(progress, [0, 1], [0, dimensions.stepX]);
-  const sidePhone1Scale = useTransform(progress, [0, 1], [0.84, 0.90]);
-  const sidePhone1Opacity = useTransform(progress, [0.08, 0.85], [0, 0.65]);
-
-  // Outer flanking phones for desktop (diff ±2: scale 0.80, opacity 0.35)
-  const leftPhone2X = useTransform(progress, [0, 1], [0, -dimensions.stepX * 2]);
-  const rightPhone2X = useTransform(progress, [0, 1], [0, dimensions.stepX * 2]);
-  const sidePhone2Scale = useTransform(progress, [0, 1], [0.72, 0.80]);
-  const sidePhone2Opacity = useTransform(progress, [0.12, 0.88], [0, 0.35]);
-
-  // 6. Features UI elements (TopBar, heading, caption, dots, arrows)
+  // 5. Features UI elements (TopBar, heading, caption, dots, arrows)
   const featuresHeaderY = useTransform(progress, [0.25, 0.85], [24, 0]);
   const featuresHeaderOpacity = useTransform(progress, [0.25, 0.85], [0, 1]);
 
@@ -201,6 +198,8 @@ export function HeroTransitionStage({ onHeaderVisibilityChange }: HeroTransition
       isAnimatingRef.current = true;
       pause();
 
+      setActiveView('features');
+
       animate(progress, 1, {
         duration: prefersReducedMotion ? 0.05 : 0.8,
         ease: [0.22, 1, 0.36, 1],
@@ -212,7 +211,6 @@ export function HeroTransitionStage({ onHeaderVisibilityChange }: HeroTransition
         },
         onComplete: () => {
           activeViewRef.current = 'features';
-          setActiveView('features');
           setIsTransitionComplete(true);
           isAnimatingRef.current = false;
           lastTransitionEndTimeRef.current = Date.now();
@@ -221,7 +219,7 @@ export function HeroTransitionStage({ onHeaderVisibilityChange }: HeroTransition
         },
       });
     },
-    [animate, onHeaderVisibilityChange, pause, prefersReducedMotion, progress, resume]
+    [onHeaderVisibilityChange, pause, prefersReducedMotion, progress, resume]
   );
 
   const transitionToHero = useCallback(() => {
@@ -235,8 +233,16 @@ export function HeroTransitionStage({ onHeaderVisibilityChange }: HeroTransition
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    // Reset active card back to continuous Home Phone (index 3)
-    setActiveIndex(3);
+    // Smoothly align virtualIndex to nearest Home Phone (index 3)
+    setVirtualIndex((prev) => {
+      const currentMod = ((prev % totalItems) + totalItems) % totalItems;
+      let diff = 3 - currentMod;
+      if (diff > totalItems / 2) diff -= totalItems;
+      if (diff < -totalItems / 2) diff += totalItems;
+      return prev + diff;
+    });
+
+    setActiveView('hero');
     setIsTransitionComplete(false);
 
     animate(progress, 0, {
@@ -250,32 +256,27 @@ export function HeroTransitionStage({ onHeaderVisibilityChange }: HeroTransition
       },
       onComplete: () => {
         activeViewRef.current = 'hero';
-        setActiveView('hero');
         isAnimatingRef.current = false;
         lastTransitionEndTimeRef.current = Date.now();
       },
     });
-  }, [animate, onHeaderVisibilityChange, pause, prefersReducedMotion, progress]);
+  }, [onHeaderVisibilityChange, pause, prefersReducedMotion, progress, totalItems]);
 
   // Initialize view state based on mount conditions (URL hash or scroll position)
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
     if (window.location.hash === '#store-download' || window.scrollY > 50) {
-      progress.set(1);
-      activeViewRef.current = 'features';
-      setActiveView('features');
-      setIsTransitionComplete(true);
-      isHeaderActiveRef.current = true;
-      onHeaderVisibilityChange?.(true);
-      resume();
+      queueMicrotask(() => {
+        progress.set(1);
+        activeViewRef.current = 'features';
+        setActiveView('features');
+        setIsTransitionComplete(true);
+        isHeaderActiveRef.current = true;
+        onHeaderVisibilityChange?.(true);
+        resume();
+      });
     } else {
-      progress.set(0);
-      activeViewRef.current = 'hero';
-      setActiveView('hero');
-      setIsTransitionComplete(false);
-      isHeaderActiveRef.current = false;
-      onHeaderVisibilityChange?.(false);
       pause();
     }
   }, [onHeaderVisibilityChange, pause, progress, resume]);
@@ -404,12 +405,25 @@ export function HeroTransitionStage({ onHeaderVisibilityChange }: HeroTransition
 
   // Keyboard Navigation
   const goPrev = useCallback(() => {
-    setActiveIndex((prev) => (prev - 1 + totalItems) % totalItems);
-  }, [totalItems]);
+    setVirtualIndex((prev) => prev - 1);
+  }, []);
 
   const goNext = useCallback(() => {
-    setActiveIndex((prev) => (prev + 1) % totalItems);
-  }, [totalItems]);
+    setVirtualIndex((prev) => prev + 1);
+  }, []);
+
+  const goToSlide = useCallback(
+    (targetIndex: number) => {
+      setVirtualIndex((prev) => {
+        const currentMod = ((prev % totalItems) + totalItems) % totalItems;
+        let diff = targetIndex - currentMod;
+        if (diff > totalItems / 2) diff -= totalItems;
+        if (diff < -totalItems / 2) diff += totalItems;
+        return prev + diff;
+      });
+    },
+    [totalItems]
+  );
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -449,16 +463,8 @@ export function HeroTransitionStage({ onHeaderVisibilityChange }: HeroTransition
     }
   };
 
-  const getCardDiff = (index: number, active: number, total: number) => {
-    let diff = index - active;
-    if (diff > total / 2) {
-      diff -= total;
-    } else if (diff < -total / 2) {
-      diff += total;
-    }
-    return diff;
-  };
-
+  // Active circular item index (0..6)
+  const activeIndex = ((virtualIndex % totalItems) + totalItems) % totalItems;
   const activeItem = siteConfig.carouselItems[activeIndex] || siteConfig.carouselItems[3];
 
   const handleScrollToDownload = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -475,6 +481,12 @@ export function HeroTransitionStage({ onHeaderVisibilityChange }: HeroTransition
       if (el) el.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  // Virtualized relative offsets:
+  // Desktop: 5 visible cards (diff: -2, -1, 0, 1, 2) + 2 buffer cards (diff: ±3) for smooth entry/exit
+  // Mobile/Tablet: 3 cards (diff: -1, 0, 1) + 2 buffer cards (diff: ±2)
+  const isDesktop = dimensions.vw >= 1024;
+  const visibleOffsets = isDesktop ? [-3, -2, -1, 0, 1, 2, 3] : [-2, -1, 0, 1, 2];
 
   return (
     <section
@@ -588,7 +600,7 @@ export function HeroTransitionStage({ onHeaderVisibilityChange }: HeroTransition
                   y: featuresHeaderY,
                 }
           }
-          className="w-full max-w-2xl mx-auto text-center select-none shrink-0 h-14 sm:h-16 flex flex-col justify-center"
+          className="w-full max-w-2xl mx-auto text-center select-none shrink-0 min-h-[56px] sm:h-16 flex flex-col justify-center px-4"
         >
           <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-purple-700">
             Kalyani Motors App
@@ -596,7 +608,7 @@ export function HeroTransitionStage({ onHeaderVisibilityChange }: HeroTransition
           <h2 className="text-xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight mt-0.5">
             Unlock Your Dream Ride
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1 line-clamp-1 max-w-md mx-auto">
+          <p className="text-[11px] sm:text-sm text-slate-600 mt-0.5 sm:mt-1 max-w-md mx-auto leading-snug">
             Sleek navigation and powerful tools to manage your car with total ease.
           </p>
         </motion.div>
@@ -651,97 +663,88 @@ export function HeroTransitionStage({ onHeaderVisibilityChange }: HeroTransition
 
           {/* 3-Card (Mobile/Tablet) or 5-Card (Desktop) Carousel Track Container */}
           <div className="relative w-full h-full flex items-center justify-center">
-            {siteConfig.carouselItems.map((item, index) => {
-              const isCenterSlot = index === 3;
-              const diff = getCardDiff(index, activeIndex, totalItems);
-              const isDesktop = dimensions.vw >= 1024;
-              const maxDiff = isDesktop ? 2 : 1;
-              const isVisible = Math.abs(diff) <= maxDiff;
-              const isActive = diff === 0;
-              const isFlank1 = Math.abs(diff) === 1;
-              const isFlank2 = Math.abs(diff) === 2;
+            {visibleOffsets.map((offset) => {
+              const pos = virtualIndex + offset;
+              const itemIndex = ((pos % totalItems) + totalItems) % totalItems;
+              const item = siteConfig.carouselItems[itemIndex];
+              const isCenterSlot = itemIndex === 3;
+              const isCenterCard = offset === 0;
+              const isFlank1 = Math.abs(offset) === 1;
+              const isFlank2 = Math.abs(offset) === 2;
+              const isBuffer = Math.abs(offset) >= (isDesktop ? 3 : 2);
 
-              // Only render visible slides (±1 on mobile/tablet, ±2 on desktop)
-              if (!isVisible) {
-                return null;
-              }
-
-              // Pre-calculate transition motion values for each diff slot
-              const transitionX = isActive
-                ? 0
-                : diff === -1
-                ? leftPhone1X
-                : diff === 1
-                ? rightPhone1X
-                : diff === -2
-                ? leftPhone2X
-                : rightPhone2X;
-
-              const transitionScale = isActive
-                ? centerPhoneScale
-                : isFlank1
-                ? sidePhone1Scale
-                : sidePhone2Scale;
-
-              const transitionOpacity = isActive
+              // Target layout properties in Features view
+              const targetX = offset * dimensions.stepX;
+              const targetScale = isCenterCard
                 ? 1.0
                 : isFlank1
-                ? sidePhone1Opacity
-                : sidePhone2Opacity;
+                ? isDesktop
+                  ? 0.9
+                  : 0.88
+                : isFlank2
+                ? 0.8
+                : 0.7;
+              const targetOpacity = isBuffer
+                ? 0
+                : isCenterCard
+                ? 1.0
+                : isFlank1
+                ? isDesktop
+                  ? 0.65
+                  : 0.55
+                : isDesktop
+                ? 0.35
+                : 0;
+
+              // In Hero view (progress = 0), only the Center Phone is visible; flanking phones are at x: 0, opacity: 0
+              const currentX = activeView === 'hero' ? 0 : targetX;
+              const currentScale = activeView === 'hero' ? (isCenterCard ? 1.0 : 0.8) : targetScale;
+              const currentOpacity = activeView === 'hero' ? (isCenterCard ? 1.0 : 0) : targetOpacity;
 
               return (
                 <motion.div
-                  key={`slot-${item.id}`}
-                  style={
-                    isTransitionComplete
-                      ? { y: 0 }
-                      : { y: phoneY }
-                  }
+                  key={`slot-pos-${pos}`}
+                  style={{ y: phoneY }}
                   className="absolute flex items-center justify-center will-change-transform pointer-events-auto"
                 >
                   <motion.div
                     onClick={() => {
                       if (!isTransitionComplete) return;
-                      if (diff === -1) goPrev();
-                      else if (diff === 1) goNext();
-                      else if (diff === -2) setActiveIndex((prev) => (prev - 2 + totalItems) % totalItems);
-                      else if (diff === 2) setActiveIndex((prev) => (prev + 2) % totalItems);
+                      if (offset !== 0 && !isBuffer) {
+                        setVirtualIndex((prev) => prev + offset);
+                      }
                     }}
-                    aria-label={`${index + 1} of 7: ${item.title}`}
-                    style={
-                      !isTransitionComplete
-                        ? {
-                            width: dimensions.cardWidth,
-                            height: dimensions.cardHeight,
-                            x: transitionX,
-                            scale: transitionScale,
-                            opacity: transitionOpacity,
-                          }
-                        : {
-                            width: dimensions.cardWidth,
-                            height: dimensions.cardHeight,
-                          }
-                    }
-                    animate={
+                    aria-label={`${itemIndex + 1} of 7: ${item.title}`}
+                    initial={false}
+                    animate={{
+                      x: currentX,
+                      scale: currentScale,
+                      opacity: currentOpacity,
+                    }}
+                    transition={
                       isTransitionComplete
                         ? {
-                            x: diff * dimensions.stepX,
-                            scale: isActive ? 1.0 : isFlank1 ? 0.9 : 0.8,
-                            opacity: isActive ? 1.0 : isFlank1 ? 0.65 : 0.35,
+                            type: 'spring',
+                            stiffness: 300,
+                            damping: 30,
                           }
-                        : undefined
+                        : {
+                            duration: prefersReducedMotion ? 0.05 : 0.8,
+                            ease: [0.22, 1, 0.36, 1],
+                          }
                     }
-                    transition={{
-                      type: 'spring',
-                      stiffness: 300,
-                      damping: 30,
+                    style={{
+                      width: dimensions.cardWidth,
+                      height: dimensions.cardHeight,
                     }}
                     className={`relative shrink-0 will-change-transform ${
-                      isActive
+                      isCenterCard
                         ? 'z-30 cursor-default'
                         : isFlank1
                         ? 'z-20 cursor-pointer hover:opacity-85'
-                        : 'z-10 cursor-pointer hover:opacity-60'
+                        : isFlank2
+                        ? 'z-10 cursor-pointer hover:opacity-60'
+                        : 'z-0 pointer-events-none'
                     }`}
                   >
                     <PhoneFrame
@@ -802,7 +805,7 @@ export function HeroTransitionStage({ onHeaderVisibilityChange }: HeroTransition
               <button
                 key={`dot-${i}`}
                 type="button"
-                onClick={() => isTransitionComplete && setActiveIndex(i)}
+                onClick={() => isTransitionComplete && goToSlide(i)}
                 aria-label={`Go to slide ${i + 1} of 7`}
                 className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 cursor-pointer ${
                   i === activeIndex
