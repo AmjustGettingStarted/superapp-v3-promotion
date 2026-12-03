@@ -67,20 +67,31 @@ export function DownloadSection() {
             {closer}
           </p>
 
-          <div className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center md:justify-start gap-4">
+          {/* Mobile-only Phone Mockup placed between description and store buttons */}
+          <div className="md:hidden w-[175px] sm:w-[210px] max-w-[210px] mx-auto my-5 sm:my-6">
+            <PhoneFrame
+              screenImage={screenImage}
+              alt={`${APP_NAME} onboarding screen`}
+              priority={false}
+              isCenter={false}
+              className="w-full"
+            />
+          </div>
+
+          <div className="mt-1 md:mt-6 grid grid-cols-2 gap-3 w-full max-w-sm mx-auto md:flex md:flex-wrap md:max-w-none md:mx-0 md:justify-start md:gap-4">
             <a
               href={APP_STORE_URL}
               target={APP_STORE_URL === '#' ? undefined : '_blank'}
               rel={APP_STORE_URL === '#' ? undefined : 'noopener noreferrer'}
               aria-label={`Download ${APP_NAME} on the App Store`}
-              className="inline-flex items-center gap-3.5 min-h-[44px] bg-[#F8F9FA] hover:bg-white text-[#11131F] rounded-2xl px-6 py-3.5 border-0 shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-[transform,background-color] duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-2.5 md:gap-3.5 min-h-[44px] bg-[#F8F9FA] hover:bg-white text-[#11131F] rounded-2xl px-3.5 py-2.5 md:px-6 md:py-3.5 border-0 shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-[transform,background-color] duration-200 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap"
             >
-              <AppleStoreIcon className="w-7 h-7 text-black shrink-0" />
+              <AppleStoreIcon className="w-5 h-5 md:w-7 md:h-7 text-black shrink-0" />
               <span className="flex flex-col text-left leading-tight">
-                <span className="text-[11px] font-medium tracking-wide text-slate-500">
+                <span className="text-[10px] md:text-[11px] font-medium tracking-wide text-slate-500 whitespace-nowrap">
                   Download on the
                 </span>
-                <span className="text-lg font-semibold text-slate-900 tracking-tight">
+                <span className="text-sm md:text-lg font-semibold text-slate-900 tracking-tight whitespace-nowrap">
                   App Store
                 </span>
               </span>
@@ -91,14 +102,14 @@ export function DownloadSection() {
               target={PLAY_STORE_URL === '#' ? undefined : '_blank'}
               rel={PLAY_STORE_URL === '#' ? undefined : 'noopener noreferrer'}
               aria-label={`Get ${APP_NAME} on Google Play`}
-              className="inline-flex items-center gap-3.5 min-h-[44px] bg-[#F8F9FA] hover:bg-white text-[#11131F] rounded-2xl px-6 py-3.5 border-0 shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-[transform,background-color] duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-2.5 md:gap-3.5 min-h-[44px] bg-[#F8F9FA] hover:bg-white text-[#11131F] rounded-2xl px-3.5 py-2.5 md:px-6 md:py-3.5 border-0 shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-[transform,background-color] duration-200 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap"
             >
-              <GooglePlayTriangleIcon className="w-7 h-7 shrink-0" />
+              <GooglePlayTriangleIcon className="w-5 h-5 md:w-7 md:h-7 shrink-0" />
               <span className="flex flex-col text-left leading-tight">
-                <span className="text-[11px] font-medium tracking-wide text-slate-500 uppercase">
+                <span className="text-[10px] md:text-[11px] font-medium tracking-wide text-slate-500 uppercase whitespace-nowrap">
                   GET IT ON
                 </span>
-                <span className="text-lg font-semibold text-slate-900 tracking-tight">
+                <span className="text-sm md:text-lg font-semibold text-slate-900 tracking-tight whitespace-nowrap">
                   Google Play
                 </span>
               </span>
@@ -108,9 +119,9 @@ export function DownloadSection() {
           <p className="mt-4 text-xs text-slate-400">{compatibilityLabel}</p>
         </div>
 
-        {/* Center / Mobile Tucked: Phone Image */}
-        <div className="md:col-span-5 lg:col-span-3 flex justify-center items-center">
-          <div className="w-[108px] sm:w-[155px] lg:w-[185px]">
+        {/* Center: Desktop / Tablet Phone Image (hidden on mobile where it appears above CTAs) */}
+        <div className="hidden md:flex md:col-span-5 lg:col-span-3 justify-center items-center">
+          <div className="w-[155px] lg:w-[185px]">
             <PhoneFrame
               screenImage={screenImage}
               alt={`${APP_NAME} onboarding screen`}
