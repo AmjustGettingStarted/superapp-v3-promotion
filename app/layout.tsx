@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { LenisProvider } from "@/components/LenisProvider";
-import { siteConfig } from "@/config/site";
+import { siteConfig } from "@/lib/siteConfig";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -63,11 +62,9 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} antialiased selection:bg-purple-700 selection:text-white bg-[#f6f7fb]`}
     >
       <body className="min-h-[100svh] flex flex-col bg-[#f6f7fb] text-slate-900">
-        <LenisProvider>
-          <div className="flex-1 flex flex-col w-full bg-[#f6f7fb]">
-            {children}
-          </div>
-        </LenisProvider>
+        <div className="flex-1 flex flex-col w-full bg-[#f6f7fb]">
+          {children}
+        </div>
       </body>
     </html>
   );
