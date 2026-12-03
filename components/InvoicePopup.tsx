@@ -3,8 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Image from 'next/image';
 import { X, Download, ShieldCheck, Sparkles, CheckCircle2 } from 'lucide-react';
-import { useLenis } from './LenisProvider';
-import { siteConfig } from '@/config/site';
+import { siteConfig } from '@/lib/siteConfig';
 
 interface InvoicePopupProps {
   invoiceUrl: string;
@@ -14,7 +13,6 @@ interface InvoicePopupProps {
 export function InvoicePopup({ invoiceUrl, customerName: _customerName }: InvoicePopupProps) {
   const [isOpen, setIsOpen] = useState(true);
   const [_downloadTriggered, setDownloadTriggered] = useState(false);
-  const { pause, resume } = useLenis();
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -41,30 +39,26 @@ export function InvoicePopup({ invoiceUrl, customerName: _customerName }: Invoic
   const handleCloseAndDownload = useCallback(() => {
     setIsOpen(false);
     setDownloadTriggered(true);
-    resume();
     // Trigger download
     setTimeout(() => {
       triggerDownload();
     }, 100);
-  }, [resume, triggerDownload]);
+  }, [triggerDownload]);
 
-  // Pause Lenis and lock body scroll while modal is open
+  // Lock body scroll while modal is open
   useEffect(() => {
     if (isOpen) {
-      pause();
       document.body.style.overflow = 'hidden';
       // Auto-focus the close & download button for accessibility
       closeButtonRef.current?.focus();
     } else {
-      resume();
       document.body.style.overflow = '';
     }
 
     return () => {
-      resume();
       document.body.style.overflow = '';
     };
-  }, [isOpen, pause, resume]);
+  }, [isOpen]);
 
   // Esc key closes & triggers download + Focus trap
   useEffect(() => {
@@ -182,7 +176,7 @@ export function InvoicePopup({ invoiceUrl, customerName: _customerName }: Invoic
           <div className="w-full my-4 p-3 rounded-2xl bg-gradient-to-br from-purple-50 via-slate-50 to-indigo-50/60 border border-purple-100 flex items-center gap-3 text-left">
             <div className="relative w-16 h-24 rounded-xl overflow-hidden shrink-0 shadow-md border border-slate-200">
               <Image
-                src="/assets/screens/home.png"
+                src="/assets/screens/img3.png"
                 alt="App Home Preview"
                 fill
                 className="object-cover object-top"

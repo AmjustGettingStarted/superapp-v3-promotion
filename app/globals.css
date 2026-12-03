@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --header-h: 4rem;
   --background: #f6f7fb;
   --foreground: #0f172a;
   --brand-purple: #7e22ce;
@@ -43,27 +44,32 @@ body {
   min-height: 100svh;
 }
 
-/* Lenis smooth scroll classes */
-html.lenis, html.lenis-smooth {
-  height: auto;
+/* Explicit floating QR button keyframes */
+@keyframes qrFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
 }
 
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
+@keyframes qrRipple {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
 }
 
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped,
-html.lenis-stopped,
-body.lenis-stopped {
-  overflow: hidden !important;
-}
-
-.lenis.lenis-scrolling iframe {
-  pointer-events: none;
+/* Native smooth scrolling respects reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Utility to hide scrollbars */

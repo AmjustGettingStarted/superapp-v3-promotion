@@ -1,10 +1,8 @@
-'use client';
-
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Globe, ArrowUpRight, ShieldCheck } from 'lucide-react';
-import { siteConfig } from '@/config/site';
+import { WEBSITE_URL, content } from '@/lib/siteConfig';
 
 interface FooterProps {
   downloadUrl?: string | null;
@@ -12,99 +10,80 @@ interface FooterProps {
 
 export function Footer({ downloadUrl }: FooterProps) {
   return (
-    <footer
-      id="store-download"
-      className="w-full bg-[#f8fafc] text-slate-800 border-t border-slate-200/90 py-10 sm:py-12 relative z-20"
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Main Row: Left (Logo & Tagline) | Right (Store Badges & Website) */}
-        <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-8 pb-8 border-b border-slate-200/80 text-center md:text-left">
-          {/* Left Column: Logo & Tagline */}
-          <div className="flex flex-col items-center md:items-start">
-            <Link href="/" className="relative h-9 w-36 mb-2.5 inline-block">
+    <footer className="relative w-full bg-[#0f172a] text-slate-300 border-t border-white/10 py-6 sm:py-8 px-5 sm:px-6 lg:px-8 shrink-0 overflow-hidden">
+      {/* Subtle bottom-right horizon accent matching reference */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_100%,rgba(37,99,235,0.22),transparent_60%)]"
+      />
+
+      <div className="relative z-10 max-w-6xl mx-auto flex flex-col sm:flex-row items-center sm:items-end justify-between gap-6">
+        {/* Left: Kalyani Logo | Tagline + Copyright */}
+        <div className="flex flex-col items-center sm:items-start text-center sm:text-left">
+          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-5">
+            <Link href="/" className="relative h-8 w-28 inline-block shrink-0">
               <Image
-                src="/assets/logos/kalyani-motors.png"
+                src="/assets/logos/kalyani-motors-white.png"
                 alt="Kalyani Motors Logo"
                 fill
-                className="object-contain object-left"
-                sizes="144px"
+                loading="lazy"
+                className="object-contain object-center sm:object-left"
+                sizes="112px"
               />
             </Link>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-sm">
-              Simplifying car ownership across Arena, Nexa & TrueValue. Customer Delight at every mile.
+
+            <div aria-hidden="true" className="hidden sm:block h-8 w-px bg-white/15 shrink-0" />
+
+            <p className="text-xs sm:text-[13px] text-slate-300 leading-relaxed max-w-xs">
+              {content.footer.tagline}
             </p>
           </div>
 
-          {/* Right Column: Store Badges & Website Link */}
-          <div className="flex flex-col sm:flex-row items-center gap-4">
-            {/* App Store Badge */}
-            <a
-              href={siteConfig.APP_STORE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Download on App Store"
-              className="relative h-11 w-36 hover:opacity-90 hover:scale-105 active:scale-95 transition-all duration-200 shadow-sm rounded-lg overflow-hidden"
-            >
-              <Image
-                src="/assets/app-store-badge.svg"
-                alt="Download on App Store"
-                fill
-                className="object-contain"
-              />
-            </a>
+          {downloadUrl && (
+            <div className="mt-3">
+              <a
+                href={downloadUrl}
+                download="Kalyani_Motors_Invoice.pdf"
+                className="inline-flex items-center gap-2 min-h-[44px] text-xs font-semibold text-purple-300 hover:text-purple-200 underline underline-offset-4"
+              >
+                <ShieldCheck className="w-4 h-4 text-purple-400" aria-hidden="true" />
+                <span>Download invoice again (PDF)</span>
+              </a>
+            </div>
+          )}
 
-            {/* Google Play Badge */}
-            <a
-              href={siteConfig.PLAY_STORE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Get it on Google Play"
-              className="relative h-11 w-36 hover:opacity-90 hover:scale-105 active:scale-95 transition-all duration-200 shadow-sm rounded-lg overflow-hidden"
-            >
-              <Image
-                src="/assets/play-store-badge.svg"
-                alt="Get it on Google Play"
-                fill
-                className="object-contain"
-              />
-            </a>
-
-            {/* Visit Website link */}
-            <a
-              href={siteConfig.WEBSITE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-purple-300 text-xs sm:text-sm font-semibold text-slate-700 hover:text-purple-700 hover:shadow-sm transition-all duration-200"
-            >
-              <Globe className="w-4 h-4 text-purple-600" />
-              <span>Visit Website</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
-            </a>
-          </div>
+          <p className="mt-4 sm:mt-5 text-[11px] sm:text-xs text-slate-400">
+            {content.footer.copyright}
+          </p>
         </div>
 
-        {/* Fallback Invoice Download link if verified */}
-        {downloadUrl && (
-          <div className="py-3 text-center md:text-left">
-            <a
-              href={downloadUrl}
-              download="Kalyani_Motors_Invoice.pdf"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-purple-700 hover:text-purple-900 underline underline-offset-4"
-            >
-              <ShieldCheck className="w-4 h-4 text-purple-600" />
-              <span>Download invoice again (PDF)</span>
-            </a>
+        {/* Right: Maruti Suzuki Logo, Authorised Dealer Tag & Visit Website CTA */}
+        <div className="flex flex-col items-center sm:items-end text-center sm:text-right shrink-0">
+          <div className="relative h-5 w-36">
+            <Image
+              src="/assets/logos/maruti-suzuki-white.png"
+              alt="Maruti Suzuki"
+              fill
+              loading="lazy"
+              className="object-contain object-center sm:object-right"
+              sizes="144px"
+            />
           </div>
-        )}
 
-        {/* Bottom Row: Copyright & Maruti Dealer Tag */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 text-center sm:text-left">
-          <p>© 2026 Kalyani Motors Pvt. Ltd. All rights reserved.</p>
-          <p className="flex items-center gap-1.5 font-medium text-slate-600">
-            <span>Maruti Suzuki authorised dealer</span>
-            <span className="text-slate-300">•</span>
-            <span>Arena & Nexa</span>
+          <p className="mt-1.5 text-xs text-slate-300">
+            Authorised Dealer <span className="mx-1 text-slate-500">•</span> Arena &amp; Nexa
           </p>
+
+          <a
+            href={WEBSITE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl bg-white/5 border border-white/15 hover:border-purple-400/60 text-xs font-semibold text-slate-100 hover:text-white transition-colors"
+          >
+            <Globe className="w-4 h-4 text-purple-400" aria-hidden="true" />
+            <span>Visit Website</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+          </a>
         </div>
       </div>
     </footer>
