@@ -90,9 +90,9 @@ export function HeroTransitionStage({
     let cardWidth: number;
 
     if (vw < 768) {
-      cardHeight = Math.min(500, Math.max(260, Math.round(vh * 0.46)));
+      cardHeight = Math.min(460, Math.max(260, Math.round(vh * 0.48)));
       cardWidth = Math.round(cardHeight * (928 / 2092));
-      const maxMobileWidth = Math.round(vw * 0.56);
+      const maxMobileWidth = Math.round(vw * 0.54);
       if (cardWidth > maxMobileWidth) {
         cardWidth = maxMobileWidth;
         cardHeight = Math.round(cardWidth * (2092 / 928));
@@ -112,9 +112,16 @@ export function HeroTransitionStage({
 
     setDimensions({ cardWidth, cardHeight, vw, vh });
 
-    const bottomMargin = vw < 640 ? 18 : 24;
-    const targetBottom = vh - bottomMargin;
-    const targetCenterY = targetBottom - cardHeight / 2;
+    let targetCenterY: number;
+    if (vw < 768) {
+      // Keep compact ~32px gap below Hero trust line so phone sits cleanly above the fold
+      const maxHeroTop = vh - cardHeight - 24;
+      const desiredHeroTop = Math.min(maxHeroTop, 304);
+      targetCenterY = Math.max(desiredHeroTop, 276) + cardHeight / 2;
+    } else {
+      const targetBottom = vh - 24;
+      targetCenterY = targetBottom - cardHeight / 2;
+    }
 
     let slotY = vh * 0.53;
     if (centerSlotRef.current) {
@@ -236,7 +243,7 @@ export function HeroTransitionStage({
       <>
         <section
           id="hero"
-          className="relative w-full min-h-[100svh] pb-6 flex flex-col items-center justify-between bg-gradient-to-b from-[#f2ecfc] via-[#f5f3ff] to-[#f6f7fb]"
+          className="relative w-full min-h-[100svh] pb-6 flex flex-col items-center justify-start md:justify-between bg-gradient-to-b from-[#f2ecfc] via-[#f5f3ff] to-[#f6f7fb]"
         >
           <div
             aria-hidden="true"
@@ -271,14 +278,16 @@ export function HeroTransitionStage({
             </div>
           </div>
 
-          <div className="mt-6 w-[180px] sm:w-[215px]">
-            <PhoneFrame
-              screenImage="/assets/screens/img3.png"
-              alt={content.hero.headline}
-              priority
-              isCenter
-              className="w-full"
-            />
+          <div className="mt-8 w-full flex justify-center mx-auto">
+            <div className="w-[186px] sm:w-[215px]">
+              <PhoneFrame
+                screenImage="/assets/screens/img3.png"
+                alt={content.hero.headline}
+                priority
+                isCenter
+                className="w-full"
+              />
+            </div>
           </div>
         </section>
 
@@ -544,14 +553,14 @@ export function HeroTransitionStage({
             className="absolute pointer-events-none opacity-0 -z-50"
           />
 
-          {/* Mobile (< md): Only the active phone is shown for readability */}
+          {/* Mobile (< md): Only the active phone is shown, strictly centered */}
           {!isMdUp ? (
             <motion.div
               style={{
                 y: phoneY,
                 willChange: isHeroFeaturesAnimating ? 'transform' : 'auto',
               }}
-              className="relative flex items-center justify-center"
+              className="relative w-full flex justify-center mx-auto"
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -564,7 +573,7 @@ export function HeroTransitionStage({
                     width: dimensions.cardWidth,
                     height: dimensions.cardHeight,
                   }}
-                  className="shrink-0"
+                  className="shrink-0 mx-auto"
                 >
                   <PhoneFrame
                     screenImage={
