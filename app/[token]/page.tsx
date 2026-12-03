@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { verifyInvoiceToken } from "@/lib/verifyInvoiceToken";
 import { LandingPage } from "@/components/LandingPage";
 
@@ -19,8 +20,8 @@ async function TokenVerificationContent({ params }: PageProps) {
     );
   }
 
-  // Invalid or unverified token -> show the normal page exactly like `/`. No error, no popup, no 404.
-  return <LandingPage />;
+  // Invalid or unverified token -> hard redirect to `/`
+  redirect("/");
 }
 
 export default function TokenPage({ params }: PageProps) {
