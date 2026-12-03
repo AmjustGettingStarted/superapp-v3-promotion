@@ -176,7 +176,7 @@ export function InvoicePopup({ invoiceUrl, customerName: _customerName }: Invoic
           <div className="w-full my-4 p-3 rounded-2xl bg-gradient-to-br from-purple-50 via-slate-50 to-indigo-50/60 border border-purple-100 flex items-center gap-3 text-left">
             <div className="relative w-16 h-24 rounded-xl overflow-hidden shrink-0 shadow-md border border-slate-200">
               <Image
-                src="/assets/screens/home.png"
+                src="/assets/screens/img3.png"
                 alt="App Home Preview"
                 fill
                 className="object-cover object-top"

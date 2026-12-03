@@ -11,14 +11,14 @@ interface PhoneFrameProps {
 
 export function PhoneFrame({
   className = '',
-  screenImage = '/assets/screens/home.png',
+  screenImage = '/assets/screens/img3.png',
   alt = 'Kalyani Motors App Screen',
   priority = false,
   isCenter = true,
 }: PhoneFrameProps) {
   return (
     <div
-      className={`relative select-none aspect-[488/1024] ${
+      className={`relative select-none aspect-[928/2092] ${
         isCenter ? 'drop-shadow-[0_14px_28px_rgba(15,23,42,0.2)]' : ''
       } ${className}`}
     >
