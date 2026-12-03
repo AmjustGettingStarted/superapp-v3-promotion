@@ -42,6 +42,7 @@ export function FloatingDownload() {
 
   // Desktop card state
   const [isDesktopOpen, setIsDesktopOpen] = useState(false);
+  const [showInitialQrHint, setShowInitialQrHint] = useState(false);
   const desktopContainerRef = useRef<HTMLDivElement>(null);
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -177,11 +178,27 @@ export function FloatingDownload() {
     };
   }, []);
 
+  // Show "Scan QR" pill after 0.8s delay, keep for 3.5s, then fade/slide out
+  useEffect(() => {
+    if (!isHoverCapable) return;
+    const showTimer = setTimeout(() => {
+      setShowInitialQrHint(true);
+    }, 800);
+    const hideTimer = setTimeout(() => {
+      setShowInitialQrHint(false);
+    }, 4300);
+    return () => {
+      clearTimeout(showTimer);
+      clearTimeout(hideTimer);
+    };
+  }, [isHoverCapable]);
+
   const handleDesktopMouseEnter = () => {
     if (hoverTimerRef.current) {
       clearTimeout(hoverTimerRef.current);
       hoverTimerRef.current = null;
     }
+    setShowInitialQrHint(false);
     setIsDesktopOpen(true);
   };
 
@@ -248,7 +265,7 @@ export function FloatingDownload() {
         onBlur={handleDesktopBlur}
         aria-hidden={isHiddenOnDownloadSection}
         inert={isHiddenOnDownloadSection ? true : undefined}
-        className={`fixed bottom-5 right-5 z-50 flex flex-col items-end transition-[opacity,transform] ${
+        className={`fixed bottom-6 right-6 z-50 flex flex-col items-end transition-[opacity,transform] ${
           prefersReducedMotion ? 'duration-0' : 'duration-200'
         } ${
           isHiddenOnDownloadSection
@@ -318,17 +335,49 @@ export function FloatingDownload() {
           )}
         </AnimatePresence>
 
-        <button
-          type="button"
-          onClick={() => setIsDesktopOpen((prev) => !prev)}
-          tabIndex={isHiddenOnDownloadSection ? -1 : 0}
-          aria-label={`Download ${APP_NAME}`}
-          aria-expanded={isDesktopOpen}
-          aria-controls="desktop-download-card"
-          className="w-12 h-12 rounded-full bg-slate-900 hover:bg-purple-700 text-white shadow-lg shadow-slate-950/20 border border-white/15 flex items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer"
-        >
-          <QrCode className="w-5 h-5" aria-hidden="true" />
-        </button>
+        <div className="group flex items-center">
+          {/* Temporary initial reveal (0.8s delay -> 3.5s) + desktop hover reveal */}
+          <span
+            aria-hidden="true"
+            className={`mr-3 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-[#11131F] text-white border border-white/15 shadow-lg pointer-events-none select-none transition-[opacity,transform] duration-300 ${
+              showInitialQrHint
+                ? 'opacity-100 translate-x-0'
+                : 'opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0'
+            }`}
+          >
+            Scan QR
+          </span>
+
+          {/* Continuous float + purple pulse ring running unconditionally */}
+          <div
+            className="relative w-16 h-16 rounded-full"
+            style={{ animation: 'qrFloat 2.4s ease-in-out infinite' }}
+          >
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 rounded-full pointer-events-none"
+              style={{
+                backgroundColor: '#7C3AED',
+                animation: 'qrRipple 2.4s cubic-bezier(0, 0, 0.2, 1) infinite',
+              }}
+            />
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowInitialQrHint(false);
+                setIsDesktopOpen((prev) => !prev);
+              }}
+              tabIndex={isHiddenOnDownloadSection ? -1 : 0}
+              aria-label={`Download ${APP_NAME}`}
+              aria-expanded={isDesktopOpen}
+              aria-controls="desktop-download-card"
+              className="relative w-16 h-16 rounded-full bg-slate-900 hover:bg-purple-700 text-white shadow-xl shadow-slate-950/30 ring-1 ring-white/15 flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+            >
+              <QrCode className="w-7 h-7" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
