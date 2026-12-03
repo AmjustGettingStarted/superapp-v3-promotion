@@ -228,8 +228,12 @@ export function HeroTransitionStage({
       <>
         <section
           id="hero"
-          className="relative w-full min-h-[100svh] pb-6 flex flex-col items-center justify-between bg-gradient-to-b from-[#f2ecfc] via-[#f6f7fb] to-[#eef2ff]"
+          className="relative w-full min-h-[100svh] pb-6 flex flex-col items-center justify-between bg-gradient-to-b from-[#f2ecfc] via-[#f5f3ff] to-[#f6f7fb]"
         >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#f6f7fb] via-[#f6f7fb]/65 to-transparent"
+          />
           <div className="w-full flex flex-col items-center">
             <TopBar />
 
@@ -350,18 +354,22 @@ export function HeroTransitionStage({
       className="relative w-full h-[100svh] min-h-[100svh] overflow-hidden bg-[#f6f7fb] select-none"
       aria-label={content.hero.headline}
     >
-      {/* Layer 1: Lightweight Hero Background */}
+      {/* Layer 1: Lightweight Hero Background blending smoothly into #f6f7fb */}
       <motion.div
         style={{
           scale: heroBgScale,
           opacity: heroBgOpacity,
           willChange: isHeroFeaturesAnimating ? 'transform, opacity' : 'auto',
         }}
-        className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden bg-gradient-to-b from-[#f2ecfc] via-[#f6f7fb] to-[#eef2ff]"
+        className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden bg-gradient-to-b from-[#f2ecfc] via-[#f5f3ff] to-[#f6f7fb]"
       >
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-[70%] bg-[radial-gradient(ellipse_at_50%_75%,rgba(126,34,206,0.12),transparent_65%)]"
+          className="absolute inset-x-0 bottom-0 h-[70%] bg-[radial-gradient(ellipse_at_50%_72%,rgba(126,34,206,0.10),transparent_65%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#f6f7fb] via-[#f6f7fb]/70 to-transparent"
         />
       </motion.div>
 

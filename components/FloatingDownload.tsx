@@ -68,12 +68,15 @@ export function FloatingDownload() {
     }
   }, []);
 
-  // Adapt button contrast when the dark Download finale page is active
+  // Adapt button contrast and hide desktop floating QR when the dark Download finale (with large QR) is active
   useEffect(() => {
     const handleStageChange = (e: Event) => {
       const detail = (e as CustomEvent<StageChangeDetail>).detail;
       if (typeof detail?.isDarkPage === 'boolean') {
         setIsDarkPage(detail.isDarkPage);
+        if (detail.isDarkPage) {
+          setIsDesktopOpen(false);
+        }
       }
     };
     window.addEventListener(STAGE_CHANGE_EVENT, handleStageChange);
@@ -85,7 +88,11 @@ export function FloatingDownload() {
       if (darkEl) {
         observer = new IntersectionObserver(
           (entries) => {
-            setIsDarkPage(entries[0]?.isIntersecting ?? false);
+            const visible = entries[0]?.isIntersecting ?? false;
+            setIsDarkPage(visible);
+            if (visible) {
+              setIsDesktopOpen(false);
+            }
           },
           { threshold: 0.3 }
         );
@@ -230,14 +237,24 @@ export function FloatingDownload() {
         ];
 
   if (isHoverCapable) {
+    const isHiddenOnDownloadSection = isDarkPage;
+
     return (
       <div
         ref={desktopContainerRef}
         onMouseEnter={handleDesktopMouseEnter}
         onMouseLeave={handleDesktopMouseLeave}
-        onFocus={() => setIsDesktopOpen(true)}
+        onFocus={() => !isHiddenOnDownloadSection && setIsDesktopOpen(true)}
         onBlur={handleDesktopBlur}
-        className="fixed bottom-5 right-5 z-50 flex flex-col items-end"
+        aria-hidden={isHiddenOnDownloadSection}
+        inert={isHiddenOnDownloadSection ? true : undefined}
+        className={`fixed bottom-5 right-5 z-50 flex flex-col items-end transition-[opacity,transform] ${
+          prefersReducedMotion ? 'duration-0' : 'duration-200'
+        } ${
+          isHiddenOnDownloadSection
+            ? 'opacity-0 scale-95 pointer-events-none'
+            : 'opacity-100 scale-100 pointer-events-auto'
+        }`}
       >
         <AnimatePresence>
           {isDesktopOpen && (
@@ -304,14 +321,11 @@ export function FloatingDownload() {
         <button
           type="button"
           onClick={() => setIsDesktopOpen((prev) => !prev)}
+          tabIndex={isHiddenOnDownloadSection ? -1 : 0}
           aria-label={`Download ${APP_NAME}`}
           aria-expanded={isDesktopOpen}
           aria-controls="desktop-download-card"
-          className={`w-12 h-12 rounded-full shadow-lg border flex items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer ${
-            isDarkPage
-              ? 'bg-white hover:bg-purple-100 text-slate-900 border-white/80 shadow-black/40'
-              : 'bg-slate-900 hover:bg-purple-700 text-white border-white/15 shadow-slate-950/20'
-          }`}
+          className="w-12 h-12 rounded-full bg-slate-900 hover:bg-purple-700 text-white shadow-lg shadow-slate-950/20 border border-white/15 flex items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer"
         >
           <QrCode className="w-5 h-5" aria-hidden="true" />
         </button>

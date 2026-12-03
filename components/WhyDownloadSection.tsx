@@ -3,7 +3,8 @@ import { PhoneFrame } from './PhoneFrame';
 import { APP_NAME, content } from '@/lib/siteConfig';
 
 export function WhyDownloadSection() {
-  const { eyebrow, heading, benefits, howItWorksLabel, howItWorksSteps } = content.whyDownload;
+  const { eyebrow, heading, screenImage, benefits, howItWorksLabel, howItWorksSteps } =
+    content.whyDownload;
 
   return (
     <section
@@ -67,8 +68,8 @@ export function WhyDownloadSection() {
           <div className="md:col-span-5 lg:col-span-5 flex justify-center">
             <div className="w-[120px] sm:w-[170px] lg:w-[215px]">
               <PhoneFrame
-                screenImage="/assets/screens/home.png"
-                alt={`${APP_NAME} overview screen`}
+                screenImage={screenImage}
+                alt={`${APP_NAME} vehicle listing screen`}
                 priority={false}
                 isCenter
                 className="w-full"

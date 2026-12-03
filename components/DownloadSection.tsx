@@ -10,7 +10,7 @@ import {
 } from '@/lib/siteConfig';
 
 export function DownloadSection() {
-  const { heading, closer, compatibilityLabel, qrLabel } = content.downloadBlock;
+  const { heading, closer, compatibilityLabel, qrLabel, screenImage } = content.downloadBlock;
 
   return (
     <section
@@ -79,8 +79,8 @@ export function DownloadSection() {
         <div className="md:col-span-5 lg:col-span-3 flex justify-center items-center">
           <div className="w-[108px] sm:w-[155px] lg:w-[185px]">
             <PhoneFrame
-              screenImage="/assets/screens/home.png"
-              alt={`${APP_NAME} home screen`}
+              screenImage={screenImage}
+              alt={`${APP_NAME} onboarding screen`}
               priority={false}
               isCenter={false}
               className="w-full"

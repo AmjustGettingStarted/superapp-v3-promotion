@@ -95,21 +95,22 @@ export const content = {
   whyDownload: {
     eyebrow: 'Why download',
     heading: 'One calm home for everything you drive.',
+    screenImage: '/assets/screens/feature-3.png',
     benefits: [
       {
         numeral: '01',
-        title: 'Everything in one app',
-        description: 'Arena, Nexa and TrueValue, one login.',
+        title: 'Single login across dealerships',
+        description: 'One account for Arena, Nexa and TrueValue — no repeated forms.',
       },
       {
         numeral: '02',
-        title: 'Test drive or service in seconds',
-        description: "Pick a slot and you're done.",
+        title: 'Real-time updates, zero follow-up calls',
+        description: 'Track bookings, service progress and reminders directly on your phone.',
       },
       {
         numeral: '03',
-        title: 'Your car, always in order',
-        description: 'Documents, service history and offers in one place.',
+        title: 'Digital glovebox always with you',
+        description: 'Keep RC details, insurance, invoices and service history ready anytime.',
       },
     ] as WhyDownloadBenefit[],
     howItWorksLabel: 'How it works',
@@ -118,10 +119,11 @@ export const content = {
   downloadBlock: {
     heading: 'Download the Kalyani Motors Super App',
     closer:
-      'Your one app for Arena, Nexa and True Value — explore cars, book services, get offers, and manage your ownership with ease.',
+      'Your one app for Arena, Nexa and TrueValue — explore cars, book services, get offers, and manage your ownership with ease.',
     compatibilityLabel: 'Works on iPhone & Android',
     qrLabel: 'Scan to download',
     qrHint: 'Get the app instantly on your phone.',
+    screenImage: '/assets/screens/feature-6.png',
   },
   footer: {
     tagline: 'Arena, Nexa & TrueValue in one app. Simplifying every mile with Kalyani Motors.',
