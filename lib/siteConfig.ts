@@ -33,7 +33,7 @@ export const content = {
     supportingLine:
       'Arena, Nexa & TrueValue in one app — book test drives, schedule car service, and manage ownership in seconds.',
     ctaLabel: 'Get App',
-    scrollPrompt: 'Scroll to see what you get',
+    trustCopy: 'Free on iOS & Android  •  20+ Years of Kalyani Motors Trust',
   },
   features: {
     eyebrow: 'What You Get',

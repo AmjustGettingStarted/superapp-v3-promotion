@@ -7,18 +7,33 @@ import {
   AnimatePresence,
   type MotionValue,
 } from 'motion/react';
-import { ChevronDown, ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { PhoneFrame } from './PhoneFrame';
 import { TopBar } from './TopBar';
 import { content } from '@/lib/siteConfig';
 import { triggerDownloadPopover } from '@/lib/downloadTrigger';
+
+function HeroAppleIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.84c.67-.82 1.13-1.96.99-3.12-1.01.05-2.24.69-2.94 1.51-.62.72-1.16 1.88-1.02 3 .01 0 .07.01.12.01 1.05 0 2.18-.58 2.85-1.4z" />
+    </svg>
+  );
+}
+
+function HeroPlayIcon({ className = 'w-3.5 h-3.5' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M3.61 1.814 13.793 12 3.61 22.186A2.25 2.25 0 0 1 3 20.625V3.375c0-.621.252-1.217.61-1.561Zm1.34-.234 12.23 6.945L14.5 11.2 4.95 1.58Zm12.93 7.342 3.12 1.773c1.08.613 1.08 1.809 0 2.422l-3.12 1.773-2.67-2.694 2.67-3.274ZM4.95 22.42 14.5 12.8l2.68 2.675-12.23 6.945Z" />
+    </svg>
+  );
+}
 
 interface HeroTransitionStageProps {
   stageProgress: MotionValue<number>;
   activePage: number;
   isAnimating: boolean;
   prefersReducedMotion: boolean;
-  onNavigatePage: (pageIndex: number) => void;
   registerResetToHome?: (fn: () => void) => void;
 }
 
@@ -27,7 +42,6 @@ export function HeroTransitionStage({
   activePage,
   isAnimating,
   prefersReducedMotion,
-  onNavigatePage,
   registerResetToHome,
 }: HeroTransitionStageProps) {
   const centerSlotRef = useRef<HTMLDivElement>(null);
@@ -244,22 +258,21 @@ export function HeroTransitionStage({
               <p className="mt-2.5 text-sm sm:text-base text-slate-600 max-w-md font-medium leading-snug">
                 {content.hero.supportingLine}
               </p>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+              <div className="mt-4 flex flex-col items-center">
                 <button
                   type="button"
                   onClick={triggerDownloadPopover}
-                  className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] text-sm font-bold text-white bg-purple-700 hover:bg-purple-800 rounded-full cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2.5 px-6 min-h-[44px] text-sm font-bold text-white bg-purple-700 hover:bg-purple-800 rounded-full shadow-md shadow-purple-900/15 cursor-pointer"
                 >
-                  <Download className="w-4 h-4" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 text-purple-100">
+                    <HeroAppleIcon className="w-4 h-4 -mt-0.5" />
+                    <HeroPlayIcon className="w-3.5 h-3.5" />
+                  </span>
                   <span>{content.hero.ctaLabel}</span>
                 </button>
-                <a
-                  href="#features"
-                  className="inline-flex items-center justify-center gap-1 px-3 min-h-[44px] text-xs sm:text-sm text-slate-600 hover:text-purple-700 font-semibold"
-                >
-                  <span>{content.hero.scrollPrompt}</span>
-                  <ChevronDown className="w-4 h-4 text-purple-600" aria-hidden="true" />
-                </a>
+                {/* <p className="mt-3 text-xs text-slate-500 font-medium">
+                  {content.hero.trustCopy}
+                </p> */}
               </div>
             </div>
           </div>
@@ -387,7 +400,7 @@ export function HeroTransitionStage({
       >
         <TopBar />
 
-        <div className="w-full max-w-2xl mx-auto px-5 sm:px-6 pt-2 sm:pt-5 text-center flex flex-col items-center">
+        <div className="w-full max-w-2xl mx-auto px-5 sm:px-6 pt-2 sm:pt-4 text-center flex flex-col items-center">
           <h1 className="text-[28px] sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.1] max-w-xl">
             {content.hero.headline}
           </h1>
@@ -396,24 +409,22 @@ export function HeroTransitionStage({
             {content.hero.supportingLine}
           </p>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+          <div className="mt-4 flex flex-col items-center">
             <button
               type="button"
               onClick={triggerDownloadPopover}
-              className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] text-sm font-bold text-white bg-purple-700 hover:bg-purple-800 rounded-full shadow-md shadow-purple-900/15 active:scale-[0.98] transition-transform duration-150 cursor-pointer pointer-events-auto"
+              className="inline-flex items-center justify-center gap-2.5 px-6 min-h-[44px] text-sm font-bold text-white bg-purple-700 hover:bg-purple-800 rounded-full shadow-md shadow-purple-900/15 active:scale-[0.98] transition-transform duration-150 cursor-pointer pointer-events-auto"
             >
-              <Download className="w-4 h-4" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-purple-100">
+                <HeroAppleIcon className="w-4 h-4 -mt-0.5" />
+                <HeroPlayIcon className="w-3.5 h-3.5" />
+              </span>
               <span>{content.hero.ctaLabel}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => onNavigatePage(1)}
-              className="inline-flex items-center justify-center gap-1 px-3 min-h-[44px] text-xs sm:text-sm text-slate-600 hover:text-purple-700 font-semibold cursor-pointer transition-colors pointer-events-auto"
-            >
-              <span>{content.hero.scrollPrompt}</span>
-              <ChevronDown className="w-4 h-4 text-purple-600" aria-hidden="true" />
-            </button>
+            {/* <p className="mt-3 text-xs text-slate-500 font-medium">
+              {content.hero.trustCopy}
+            </p> */}
           </div>
         </div>
       </motion.div>
@@ -468,9 +479,8 @@ export function HeroTransitionStage({
         >
           <motion.div
             style={{ opacity: arrowsOpacity }}
-            className={`absolute inset-x-1 sm:inset-x-8 lg:inset-x-12 top-1/2 -translate-y-1/2 flex justify-between pointer-events-none z-40 ${
-              isFeaturesActive ? 'pointer-events-auto' : 'pointer-events-none'
-            }`}
+            className={`absolute inset-x-1 sm:inset-x-8 lg:inset-x-12 top-1/2 -translate-y-1/2 flex justify-between pointer-events-none z-40 ${isFeaturesActive ? 'pointer-events-auto' : 'pointer-events-none'
+              }`}
           >
             <button
               type="button"
@@ -518,23 +528,23 @@ export function HeroTransitionStage({
               const targetScale = isCenterCard
                 ? 1.0
                 : isFlank1
-                ? isDesktop
-                  ? 0.9
-                  : 0.88
-                : isFlank2
-                ? 0.8
-                : 0.7;
+                  ? isDesktop
+                    ? 0.9
+                    : 0.88
+                  : isFlank2
+                    ? 0.8
+                    : 0.7;
               const targetOpacity = isBuffer
                 ? 0
                 : isCenterCard
-                ? 1.0
-                : isFlank1
-                ? isDesktop
-                  ? 0.65
-                  : 0.55
-                : isDesktop
-                ? 0.35
-                : 0;
+                  ? 1.0
+                  : isFlank1
+                    ? isDesktop
+                      ? 0.65
+                      : 0.55
+                    : isDesktop
+                      ? 0.35
+                      : 0;
 
               const currentX = activeView === 'hero' ? 0 : targetX;
               const currentScale = activeView === 'hero' ? (isCenterCard ? 1.0 : 0.8) : targetScale;
@@ -566,29 +576,28 @@ export function HeroTransitionStage({
                     transition={
                       isFeaturesActive
                         ? {
-                            type: 'spring',
-                            stiffness: 300,
-                            damping: 30,
-                          }
+                          type: 'spring',
+                          stiffness: 300,
+                          damping: 30,
+                        }
                         : {
-                            duration: 0.8,
-                            ease: [0.22, 1, 0.36, 1],
-                          }
+                          duration: 0.8,
+                          ease: [0.22, 1, 0.36, 1],
+                        }
                     }
                     style={{
                       width: dimensions.cardWidth,
                       height: dimensions.cardHeight,
                       willChange: isHeroFeaturesAnimating ? 'transform, opacity' : 'auto',
                     }}
-                    className={`relative shrink-0 ${
-                      isCenterCard
-                        ? 'z-30 cursor-default'
-                        : isFlank1
+                    className={`relative shrink-0 ${isCenterCard
+                      ? 'z-30 cursor-default'
+                      : isFlank1
                         ? 'z-20 cursor-pointer hover:opacity-85'
                         : isFlank2
-                        ? 'z-10 cursor-pointer hover:opacity-60'
-                        : 'z-0 pointer-events-none'
-                    }`}
+                          ? 'z-10 cursor-pointer hover:opacity-60'
+                          : 'z-0 pointer-events-none'
+                      }`}
                   >
                     <PhoneFrame
                       screenImage={item.screenImage}
@@ -652,11 +661,10 @@ export function HeroTransitionStage({
                 className="min-h-[44px] px-1.5 flex items-center justify-center cursor-pointer"
               >
                 <span
-                  className={`block h-1.5 sm:h-2 rounded-full transition-all duration-200 ${
-                    i === activeIndex
-                      ? 'w-5 sm:w-6 bg-purple-700'
-                      : 'w-1.5 sm:w-2 bg-slate-300 hover:bg-slate-400'
-                  }`}
+                  className={`block h-1.5 sm:h-2 rounded-full transition-all duration-200 ${i === activeIndex
+                    ? 'w-5 sm:w-6 bg-purple-700'
+                    : 'w-1.5 sm:w-2 bg-slate-300 hover:bg-slate-400'
+                    }`}
                 />
               </button>
             ))}

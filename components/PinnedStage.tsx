@@ -109,7 +109,6 @@ export function PinnedStage({ whyDownloadSlot, downloadSlot }: PinnedStageProps)
           activePage={0}
           isAnimating={false}
           prefersReducedMotion
-          onNavigatePage={goToPage}
           registerResetToHome={(fn) => {
             resetCarouselToHomeRef.current = fn;
           }}
@@ -144,7 +143,6 @@ export function PinnedStage({ whyDownloadSlot, downloadSlot }: PinnedStageProps)
           activePage={activePage}
           isAnimating={isAnimating}
           prefersReducedMotion={false}
-          onNavigatePage={goToPage}
           registerResetToHome={(fn) => {
             resetCarouselToHomeRef.current = fn;
           }}
