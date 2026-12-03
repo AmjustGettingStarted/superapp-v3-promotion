@@ -1,16 +1,18 @@
 import React from 'react';
-import { CarFront, Wrench, ShieldCheck, Sparkles, ArrowRight } from 'lucide-react';
-import { content, type BenefitIconKey } from '@/lib/siteConfig';
+import { CalendarCheck2, KeyRound, Layers, Bell, ChevronRight } from 'lucide-react';
+import { PhoneFrame } from './PhoneFrame';
+import { APP_NAME, content, type BenefitIconKey } from '@/lib/siteConfig';
 
 const ICONS: Record<BenefitIconKey, React.ComponentType<{ className?: string }>> = {
-  car: CarFront,
-  wrench: Wrench,
-  shield: ShieldCheck,
-  sparkles: Sparkles,
+  calendar: CalendarCheck2,
+  key: KeyRound,
+  layers: Layers,
+  bell: Bell,
 };
 
 export function WhyDownloadSection() {
-  const { eyebrow, heading, subheading, cards, howItWorksLabel, steps } = content.whyDownload;
+  const { headingPrefix, headingAccent, subheading, cards, howItWorksLabel, steps } =
+    content.whyDownload;
 
   return (
     <section
@@ -18,72 +20,113 @@ export function WhyDownloadSection() {
       aria-labelledby="why-download-heading"
       className="w-full bg-white border-t border-slate-200/80 py-14 sm:py-20 px-4 sm:px-6 lg:px-8"
     >
-      <div className="max-w-5xl mx-auto">
-        <div className="max-w-2xl mx-auto text-center">
-          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-purple-700">
-            {eyebrow}
-          </span>
-          <h2
-            id="why-download-heading"
-            className="mt-1.5 text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight"
-          >
-            {heading}
-          </h2>
-          <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
-            {subheading}
-          </p>
+      <div className="max-w-6xl mx-auto">
+        {/* Top Row: Editorial Headline + 2x2 Benefits (Left) & Phone Showcase (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          {/* Left Column */}
+          <div className="lg:col-span-8">
+            <h2
+              id="why-download-heading"
+              className="text-3xl sm:text-4xl lg:text-[42px] font-black text-slate-900 tracking-tight leading-[1.12] max-w-xl"
+            >
+              {headingPrefix}{' '}
+              <span className="font-serif italic font-bold text-purple-700">
+                {headingAccent}
+              </span>
+            </h2>
+
+            <p className="mt-3.5 text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+              {subheading}
+            </p>
+
+            {/* 2x2 Benefit Grid with Icon | Vertical Hairline | Text */}
+            <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 gap-x-8">
+              {cards.map((card, index) => {
+                const Icon = ICONS[card.icon];
+                const isTopRow = index < 2;
+                const isLastItem = index === cards.length - 1;
+
+                return (
+                  <article
+                    key={card.id}
+                    className={`py-5 flex items-start gap-4 ${
+                      !isLastItem ? 'border-b border-slate-200/80' : ''
+                    } ${!isTopRow ? 'sm:border-b-0 sm:pt-6' : ''}`}
+                  >
+                    <div className="pt-0.5 text-slate-700 shrink-0">
+                      <Icon className="w-6 h-6 stroke-[1.6]" aria-hidden="true" />
+                    </div>
+
+                    <div
+                      aria-hidden="true"
+                      className="w-px self-stretch bg-slate-200/90 shrink-0"
+                    />
+
+                    <div className="min-w-0">
+                      <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                        {card.title}
+                      </h3>
+                      <p className="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        {card.description}
+                      </p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right Column: Phone Mockup on Minimal Architectural Plinth (Desktop) */}
+          <div className="hidden lg:flex lg:col-span-4 justify-center items-end relative pt-4">
+            <div className="relative flex flex-col items-center">
+              <div className="relative z-10 w-[210px] -mb-6">
+                <PhoneFrame
+                  screenImage="/assets/screens/home.png"
+                  alt={`${APP_NAME} overview screen`}
+                  priority={false}
+                  isCenter
+                  className="w-full"
+                />
+              </div>
+
+              {/* Clean architectural plinth base */}
+              <div
+                aria-hidden="true"
+                className="w-64 h-16 rounded-t-xl bg-gradient-to-b from-slate-200/90 via-slate-200/60 to-slate-100/20 border-t border-x border-slate-300/60 shadow-[0_-4px_20px_rgba(15,23,42,0.04)]"
+              />
+            </div>
+          </div>
         </div>
 
-        {/* 4 Benefit Outcome Cards */}
-        <div className="mt-8 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-          {cards.map((card) => {
-            const Icon = ICONS[card.icon];
-            return (
-              <article
-                key={card.id}
-                className="rounded-2xl bg-[#f8fafc] border border-slate-200/80 p-5 sm:p-6 flex items-start gap-4"
-              >
-                <div className="w-11 h-11 rounded-xl bg-purple-100/80 text-purple-700 flex items-center justify-center shrink-0">
-                  <Icon className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
-                    {card.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-slate-600 leading-relaxed">
-                    {card.description}
-                  </p>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-
-        {/* Compact 3-Step How It Works Strip */}
-        <div className="mt-8 sm:mt-10 rounded-2xl bg-purple-50/70 border border-purple-200/60 p-4 sm:p-6">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-purple-700 text-center sm:text-left mb-3 sm:mb-4">
+        {/* Bottom Row: Compact 3-Step "How it works" Strip */}
+        <div className="mt-10 sm:mt-12 pt-7 border-t border-slate-200/90 flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-8">
+          <h3 className="text-base sm:text-lg font-bold text-slate-900 shrink-0 lg:w-36">
             {howItWorksLabel}
-          </p>
-          <ol className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          </h3>
+
+          <ol className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-4">
             {steps.map((item, idx) => (
-              <li key={item.step} className="flex items-start gap-3 relative">
-                <span className="w-7 h-7 rounded-full bg-purple-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                  {item.step}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-bold text-slate-900">{item.title}</span>
-                    {idx < steps.length - 1 && (
-                      <ArrowRight
-                        className="hidden sm:inline-block w-3.5 h-3.5 text-purple-400"
-                        aria-hidden="true"
-                      />
-                    )}
+              <li key={item.step} className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <span className="w-8 h-8 rounded-full border border-purple-300 bg-purple-50/60 text-purple-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    {item.step}
+                  </span>
+                  <div className="min-w-0">
+                    <span className="block text-sm font-bold text-slate-900 leading-snug">
+                      {item.title}
+                    </span>
+                    <p className="mt-0.5 text-xs sm:text-sm text-slate-600 leading-snug">
+                      {item.description}
+                    </p>
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-snug mt-0.5">
-                    {item.description}
-                  </p>
                 </div>
+
+                {idx < steps.length - 1 && (
+                  <ChevronRight
+                    className="hidden sm:block w-4 h-4 text-slate-400 shrink-0 mt-2"
+                    aria-hidden="true"
+                  />
+                )}
               </li>
             ))}
           </ol>

@@ -7,7 +7,7 @@ export interface CarouselItem {
   isHome?: boolean;
 }
 
-export type BenefitIconKey = 'car' | 'wrench' | 'shield' | 'sparkles';
+export type BenefitIconKey = 'calendar' | 'key' | 'layers' | 'bell';
 
 export interface WhyDownloadCard {
   id: string;
@@ -103,32 +103,34 @@ export const content = {
   },
   whyDownload: {
     eyebrow: 'Why Download',
-    heading: 'Built to save you trips, calls, and waiting time',
-    subheading: 'Everything you normally call a dealership for, ready whenever you need it.',
+    headingPrefix: 'The Kalyani Motors app for a simpler',
+    headingAccent: 'car ownership.',
+    subheading:
+      'Book services, track your car, manage documents, and stay updated — all in one app.',
     cards: [
       {
-        id: 'all-channels',
-        icon: 'car',
-        title: 'Arena, Nexa & TrueValue together',
-        description: 'Browse new launches, compare trims, or explore certified pre-owned cars in one place.',
+        id: 'book-track-services',
+        icon: 'calendar',
+        title: 'Book & track services',
+        description: 'Schedule a service, request a pickup, and track it in real time.',
       },
       {
-        id: 'service-tracking',
-        icon: 'wrench',
-        title: 'Book and track car service easily',
-        description: 'Pick a service slot, request doorstep pickup, and keep digital service records handy.',
+        id: 'owner-benefits',
+        icon: 'key',
+        title: 'Owner benefits',
+        description: 'Get exclusive service offers, festival deals, and genuine accessories.',
       },
       {
-        id: 'insurance-docs',
-        icon: 'shield',
-        title: 'Renewals and documents in one pocket',
-        description: 'Get instant insurance quotes and keep your car paperwork accessible anytime.',
+        id: 'documents-ready',
+        icon: 'layers',
+        title: 'Documents, always ready',
+        description: 'Access your service records, invoices, and ownership documents anytime.',
       },
       {
-        id: 'instant-offers',
-        icon: 'sparkles',
-        title: 'Direct access to owner perks',
-        description: 'See current exchange bonuses, festive offers, and genuine accessory packages first.',
+        id: 'stay-in-loop',
+        icon: 'bell',
+        title: 'Stay in the loop',
+        description: 'Get service reminders, new launches, and offers from Maruti Suzuki.',
       },
     ] as WhyDownloadCard[],
     howItWorksLabel: 'How it works',
@@ -136,7 +138,7 @@ export const content = {
       {
         step: '1',
         title: 'Download',
-        description: 'Get the free app from App Store or Google Play.',
+        description: 'Get the free app from the App Store or Google Play.',
       },
       {
         step: '2',
