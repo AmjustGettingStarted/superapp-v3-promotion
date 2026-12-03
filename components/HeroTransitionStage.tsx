@@ -13,10 +13,9 @@ import { TopBar } from './TopBar';
 import { content } from '@/lib/siteConfig';
 import { triggerDownloadPopover } from '@/lib/downloadTrigger';
 
-const MIN_CENTER_INDEX = 1; // [img1, img2, img3]
-const DEFAULT_CENTER_INDEX = 2; // [img2, img3, img4]
-const MAX_CENTER_INDEX = 3; // [img3, img4, img5]
-const REACHABLE_CENTER_INDICES = [1, 2, 3] as const;
+const MIN_INDEX = 0; // img1.png
+const DEFAULT_CENTER_INDEX = 2; // img3.png (center of 5-phone fan)
+const MAX_INDEX = 4; // img5.png
 
 function HeroAppleIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -55,10 +54,11 @@ export function HeroTransitionStage({
   const isFeaturesActive = activePage === 1 && !isAnimating;
   const [hasEnteredFeatures, setHasEnteredFeatures] = useState(activePage >= 1);
 
-  // Bounded 3-phone window center index: 1 (img2) | 2 (img3, default) | 3 (img4)
+  // Bounded index 0..4, defaulting to 2 (img3.png)
   const [activeIndex, setActiveIndex] = useState<number>(DEFAULT_CENTER_INDEX);
 
   const carouselItems = content.features.carouselItems;
+  const totalItems = carouselItems.length;
 
   useEffect(() => {
     if (activePage >= 1 && !hasEnteredFeatures) {
@@ -74,9 +74,8 @@ export function HeroTransitionStage({
   }, [registerResetToHome]);
 
   const [dimensions, setDimensions] = useState({
-    cardWidth: 204,
-    cardHeight: 460,
-    stepX: 250,
+    cardWidth: 196,
+    cardHeight: 442,
     vw: 1200,
     vh: 800,
   });
@@ -87,26 +86,31 @@ export function HeroTransitionStage({
     const vh = window.innerHeight;
     const vw = window.innerWidth;
 
-    let cardHeight = Math.min(540, Math.max(260, Math.round(vh * (vw < 768 ? 0.46 : 0.52))));
-    let cardWidth = Math.round(cardHeight * (928 / 2092));
+    let cardHeight: number;
+    let cardWidth: number;
 
-    let step = 250;
     if (vw < 768) {
-      const maxMobileWidth = Math.round(vw * 0.54);
+      cardHeight = Math.min(500, Math.max(260, Math.round(vh * 0.46)));
+      cardWidth = Math.round(cardHeight * (928 / 2092));
+      const maxMobileWidth = Math.round(vw * 0.56);
       if (cardWidth > maxMobileWidth) {
         cardWidth = maxMobileWidth;
         cardHeight = Math.round(cardWidth * (2092 / 928));
       }
-      step = Math.round(vw / 2 + cardWidth * 0.36);
-    } else if (vw < 1024) {
-      step = Math.min(300, Math.round(vw * 0.35));
     } else {
-      const targetStep = Math.round(cardWidth * 1.22);
-      const maxStep = Math.floor(vw / 2 - (cardWidth * 0.88) / 2 - 64);
-      step = Math.max(Math.round(cardWidth * 0.95), Math.min(targetStep, maxStep));
+      // Fit all 5 phones side-by-side inside max-w-6xl cleanly across md (768+) and lg+
+      const gapTotal = vw >= 1024 ? 96 : 64;
+      const maxRowWidth = Math.min(vw - 96, 1152) - gapTotal;
+      const maxCardWidth = Math.floor(maxRowWidth / 5);
+      cardHeight = Math.min(460, Math.max(240, Math.round(vh * 0.5)));
+      cardWidth = Math.round(cardHeight * (928 / 2092));
+      if (cardWidth > maxCardWidth) {
+        cardWidth = maxCardWidth;
+        cardHeight = Math.round(cardWidth * (2092 / 928));
+      }
     }
 
-    setDimensions({ cardWidth, cardHeight, stepX: step, vw, vh });
+    setDimensions({ cardWidth, cardHeight, vw, vh });
 
     const bottomMargin = vw < 640 ? 18 : 24;
     const targetBottom = vh - bottomMargin;
@@ -164,22 +168,22 @@ export function HeroTransitionStage({
 
   const arrowsOpacity = useTransform(heroProgress, [0.35, 0.9], [0, 1]);
 
-  const canGoPrev = activeIndex > MIN_CENTER_INDEX;
-  const canGoNext = activeIndex < MAX_CENTER_INDEX;
+  const canGoPrev = activeIndex > MIN_INDEX;
+  const canGoNext = activeIndex < MAX_INDEX;
 
   const goPrev = useCallback(() => {
-    setActiveIndex((prev) => Math.max(MIN_CENTER_INDEX, prev - 1));
+    setActiveIndex((prev) => Math.max(MIN_INDEX, prev - 1));
   }, []);
 
   const goNext = useCallback(() => {
-    setActiveIndex((prev) => Math.min(MAX_CENTER_INDEX, prev + 1));
+    setActiveIndex((prev) => Math.min(MAX_INDEX, prev + 1));
   }, []);
 
   const goToSlide = useCallback((targetIndex: number) => {
-    setActiveIndex(Math.max(MIN_CENTER_INDEX, Math.min(MAX_CENTER_INDEX, targetIndex)));
+    setActiveIndex(Math.max(MIN_INDEX, Math.min(MAX_INDEX, targetIndex)));
   }, []);
 
-  // Horizontal arrow keys (bounded)
+  // Horizontal arrow keys (bounded 0..4)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isFeaturesActive && !prefersReducedMotion) return;
@@ -190,7 +194,7 @@ export function HeroTransitionStage({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [goNext, goPrev, isFeaturesActive, prefersReducedMotion]);
 
-  // Horizontal wheel + touch swipe on the carousel (bounded)
+  // Horizontal wheel + touch swipe (bounded 0..4)
   const carouselTouchXRef = useRef<number | null>(null);
 
   const handleCarouselWheel = (e: React.WheelEvent) => {
@@ -223,13 +227,11 @@ export function HeroTransitionStage({
   };
 
   const activeItem = carouselItems[activeIndex] || carouselItems[DEFAULT_CENTER_INDEX];
-  const isDesktop = dimensions.vw >= 1024;
+  const isMdUp = dimensions.vw >= 768;
   const isHeroFeaturesAnimating = isAnimating && activePage <= 1;
 
-  // Reduced-motion fallback: stacked Hero + bounded 3-phone Features carousel
+  // Reduced-motion fallback: stacked Hero + 5-phone desktop fan / single mobile phone
   if (prefersReducedMotion) {
-    const windowIndices = [activeIndex - 1, activeIndex, activeIndex + 1];
-
     return (
       <>
         <section
@@ -300,7 +302,7 @@ export function HeroTransitionStage({
             onWheel={handleCarouselWheel}
             onTouchStart={handleCarouselTouchStart}
             onTouchEnd={handleCarouselTouchEnd}
-            className="relative w-full my-6 flex items-center justify-center gap-4 overflow-hidden"
+            className="relative w-full my-6 flex items-center justify-center gap-3"
           >
             <button
               type="button"
@@ -308,34 +310,44 @@ export function HeroTransitionStage({
               disabled={!canGoPrev}
               aria-label="Previous benefit"
               className={`w-11 h-11 flex items-center justify-center rounded-full bg-white border border-slate-200 shadow-sm text-slate-800 shrink-0 ${
-                canGoPrev ? 'cursor-pointer' : 'opacity-35 pointer-events-none'
+                canGoPrev ? 'cursor-pointer' : 'opacity-40 pointer-events-none'
               }`}
             >
               <ChevronLeft className="w-5 h-5" aria-hidden="true" />
             </button>
-            <div className="flex items-center justify-center gap-4">
-              {windowIndices.map((idx) => {
-                const item = carouselItems[idx];
-                const isCenter = idx === activeIndex;
+
+            <div className="max-w-6xl mx-auto flex items-center justify-center gap-4 lg:gap-6">
+              {carouselItems.map((item, idx) => {
+                const dist = Math.abs(idx - activeIndex);
+                const isActive = dist === 0;
+                const stateClasses = isActive
+                  ? 'scale-100 opacity-100 z-20 drop-shadow-2xl -translate-y-2'
+                  : dist === 1
+                  ? 'hidden md:block scale-90 opacity-90 z-10 cursor-pointer hover:opacity-100'
+                  : 'hidden md:block scale-80 opacity-75 z-0 cursor-pointer hover:opacity-95';
+
                 return (
-                  <div
-                    key={`rm-slide-${item.id}`}
-                    onClick={() => !isCenter && goToSlide(idx)}
-                    style={{ width: isCenter ? 205 : 165 }}
-                    className={isCenter ? 'opacity-100' : 'opacity-60 cursor-pointer hidden sm:block'}
+                  <button
+                    key={`rm-fan-${item.id}`}
+                    type="button"
+                    onClick={() => goToSlide(idx)}
+                    aria-label={`${idx + 1} of ${totalItems}: ${item.title}`}
+                    style={{ width: dimensions.cardWidth }}
+                    className={`shrink-0 ${stateClasses}`}
                   >
-                    <PhoneFrame screenImage={item.screenImage} alt={item.title} isCenter={isCenter} />
-                  </div>
+                    <PhoneFrame screenImage={item.screenImage} alt={item.title} isCenter={isActive} />
+                  </button>
                 );
               })}
             </div>
+
             <button
               type="button"
               onClick={goNext}
               disabled={!canGoNext}
               aria-label="Next benefit"
               className={`w-11 h-11 flex items-center justify-center rounded-full bg-white border border-slate-200 shadow-sm text-slate-800 shrink-0 ${
-                canGoNext ? 'cursor-pointer' : 'opacity-35 pointer-events-none'
+                canGoNext ? 'cursor-pointer' : 'opacity-40 pointer-events-none'
               }`}
             >
               <ChevronRight className="w-5 h-5" aria-hidden="true" />
@@ -346,17 +358,17 @@ export function HeroTransitionStage({
             <h3 className="text-sm sm:text-base font-bold text-slate-900">{activeItem.title}</h3>
             <p className="text-xs sm:text-sm text-slate-600 mt-0.5">{activeItem.description}</p>
             <div className="flex items-center justify-center mt-2">
-              {REACHABLE_CENTER_INDICES.map((targetIdx, dotPos) => (
+              {carouselItems.map((item, i) => (
                 <button
-                  key={`rm-dot-${targetIdx}`}
+                  key={`rm-dot-${item.id}`}
                   type="button"
-                  onClick={() => goToSlide(targetIdx)}
-                  aria-label={`Go to benefit ${dotPos + 1} of ${REACHABLE_CENTER_INDICES.length}`}
+                  onClick={() => goToSlide(i)}
+                  aria-label={`Go to benefit ${i + 1} of ${totalItems}`}
                   className="min-h-[44px] px-1.5 flex items-center justify-center cursor-pointer"
                 >
                   <span
                     className={`block h-1.5 sm:h-2 rounded-full ${
-                      targetIdx === activeIndex ? 'w-5 sm:w-6 bg-purple-700' : 'w-1.5 sm:w-2 bg-slate-300'
+                      i === activeIndex ? 'w-5 sm:w-6 bg-purple-700' : 'w-1.5 sm:w-2 bg-slate-300'
                     }`}
                   />
                 </button>
@@ -447,7 +459,7 @@ export function HeroTransitionStage({
         className="absolute inset-0 bg-[#f6f7fb] pointer-events-none z-10 origin-center"
       />
 
-      {/* Layer 4: Features + Benefits Bounded 3-Phone Carousel */}
+      {/* Layer 4: 5-Phone Desktop Fan / Active Mobile Phone */}
       <div
         id="features"
         aria-hidden={activeView !== 'features'}
@@ -474,7 +486,7 @@ export function HeroTransitionStage({
           </p>
         </motion.div>
 
-        {/* Middle: Bounded 3-Phone Carousel Track */}
+        {/* Middle: 5-Phone Desktop Showcase Fan / Single Active Mobile Phone */}
         <div
           onWheel={handleCarouselWheel}
           onTouchStart={handleCarouselTouchStart}
@@ -484,9 +496,10 @@ export function HeroTransitionStage({
           aria-label={`${content.hero.headline} benefits`}
           className="relative w-full flex-1 min-h-0 flex items-center justify-center overflow-visible pointer-events-auto"
         >
+          {/* Left & Right Bounded Arrow Controls */}
           <motion.div
             style={{ opacity: arrowsOpacity }}
-            className={`absolute inset-x-1 sm:inset-x-8 lg:inset-x-12 top-1/2 -translate-y-1/2 flex justify-between pointer-events-none z-40 ${
+            className={`absolute inset-x-1 sm:inset-x-4 lg:inset-x-8 top-1/2 -translate-y-1/2 flex justify-between pointer-events-none z-40 ${
               isFeaturesActive ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
@@ -499,7 +512,7 @@ export function HeroTransitionStage({
               className={`w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-white/95 border border-slate-200/90 shadow-md transition-all duration-150 text-slate-800 ${
                 canGoPrev
                   ? 'pointer-events-auto hover:shadow-lg hover:bg-purple-50 hover:border-purple-300 hover:text-purple-700 active:scale-95 cursor-pointer'
-                  : 'opacity-35 pointer-events-none'
+                  : 'opacity-40 pointer-events-none'
               }`}
             >
               <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
@@ -514,7 +527,7 @@ export function HeroTransitionStage({
               className={`w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-white/95 border border-slate-200/90 shadow-md transition-all duration-150 text-slate-800 ${
                 canGoNext
                   ? 'pointer-events-auto hover:shadow-lg hover:bg-purple-50 hover:border-purple-300 hover:text-purple-700 active:scale-95 cursor-pointer'
-                  : 'opacity-35 pointer-events-none'
+                  : 'opacity-40 pointer-events-none'
               }`}
             >
               <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
@@ -531,104 +544,136 @@ export function HeroTransitionStage({
             className="absolute pointer-events-none opacity-0 -z-50"
           />
 
-          <div className="relative w-full h-full flex items-center justify-center">
-            {carouselItems.map((item, idx) => {
-              // Mount only img3 on Hero; mount all 5 once Features is entered (only 3 visible at a time)
-              if (!hasEnteredFeatures && idx !== DEFAULT_CENTER_INDEX) {
-                return null;
-              }
-
-              const offset = idx - activeIndex;
-              const isCenterCard = offset === 0;
-              const isFlank = Math.abs(offset) === 1;
-              const isReachableFlank =
-                isFlank && idx >= MIN_CENTER_INDEX && idx <= MAX_CENTER_INDEX;
-              const isVisibleInWindow = Math.abs(offset) <= 1;
-
-              const targetX = offset * dimensions.stepX;
-              const targetScale = isCenterCard
-                ? 1.0
-                : isFlank
-                ? isDesktop
-                  ? 0.88
-                  : 0.86
-                : 0.78;
-              const targetOpacity = isCenterCard
-                ? 1.0
-                : isFlank
-                ? isDesktop
-                  ? 0.65
-                  : 0.55
-                : 0;
-
-              const currentX = activeView === 'hero' ? 0 : targetX;
-              const currentScale = activeView === 'hero' ? (isCenterCard ? 1.0 : 0.8) : targetScale;
-              const currentOpacity = activeView === 'hero' ? (isCenterCard ? 1.0 : 0) : targetOpacity;
-
-              return (
+          {/* Mobile (< md): Only the active phone is shown for readability */}
+          {!isMdUp ? (
+            <motion.div
+              style={{
+                y: phoneY,
+                willChange: isHeroFeaturesAnimating ? 'transform' : 'auto',
+              }}
+              className="relative flex items-center justify-center"
+            >
+              <AnimatePresence mode="wait" initial={false}>
                 <motion.div
-                  key={`carousel-item-${item.id}`}
+                  key={`mobile-phone-${activeView === 'hero' ? DEFAULT_CENTER_INDEX : activeIndex}`}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                   style={{
-                    y: phoneY,
-                    willChange: isHeroFeaturesAnimating ? 'transform' : 'auto',
+                    width: dimensions.cardWidth,
+                    height: dimensions.cardHeight,
                   }}
-                  className="absolute flex items-center justify-center pointer-events-none"
+                  className="shrink-0"
                 >
-                  <motion.div
-                    onClick={() => {
-                      if (!isFeaturesActive || !isReachableFlank) return;
-                      goToSlide(idx);
-                    }}
-                    aria-hidden={activeView === 'features' && !isVisibleInWindow}
-                    aria-label={`${idx + 1} of ${carouselItems.length}: ${item.title}`}
+                  <PhoneFrame
+                    screenImage={
+                      activeView === 'hero'
+                        ? carouselItems[DEFAULT_CENTER_INDEX].screenImage
+                        : activeItem.screenImage
+                    }
+                    alt={activeView === 'hero' ? content.hero.headline : activeItem.title}
+                    priority={activeView === 'hero'}
+                    isCenter
+                    className="h-full w-full"
+                  />
+                </motion.div>
+              </AnimatePresence>
+            </motion.div>
+          ) : (
+            /* Desktop / Tablet (md+): Symmetric 5-phone showcase fan in exact order img1..img5 */
+            <motion.div
+              style={{
+                y: phoneY,
+                willChange: isHeroFeaturesAnimating ? 'transform' : 'auto',
+              }}
+              className="w-full max-w-6xl mx-auto flex items-center justify-center gap-4 lg:gap-6"
+            >
+              {carouselItems.map((item, idx) => {
+                const isHomeHeroSlot = idx === DEFAULT_CENTER_INDEX;
+                const dist = Math.abs(idx - activeIndex);
+                const isActive = dist === 0;
+
+                // In Hero view, only img3 is visible (gliding into center); outer phones fade in smoothly on Features
+                const targetOpacity =
+                  activeView === 'hero'
+                    ? isHomeHeroSlot
+                      ? 1
+                      : 0
+                    : isActive
+                    ? 1
+                    : dist === 1
+                    ? 0.9
+                    : 0.75;
+
+                const targetScale =
+                  activeView === 'hero'
+                    ? isHomeHeroSlot
+                      ? 1
+                      : 0.78
+                    : isActive
+                    ? 1
+                    : dist === 1
+                    ? 0.9
+                    : 0.8;
+
+                const targetY = activeView === 'features' && isActive ? -8 : 0;
+
+                return (
+                  <motion.button
+                    key={`desktop-fan-${item.id}`}
+                    type="button"
+                    onClick={() => isFeaturesActive && goToSlide(idx)}
+                    tabIndex={isFeaturesActive ? 0 : -1}
+                    aria-label={`${idx + 1} of ${totalItems}: ${item.title}`}
+                    aria-pressed={isFeaturesActive ? isActive : undefined}
                     initial={false}
                     animate={{
-                      x: currentX,
-                      scale: currentScale,
-                      opacity: currentOpacity,
+                      opacity: targetOpacity,
+                      scale: targetScale,
+                      y: targetY,
                     }}
                     transition={
                       isFeaturesActive
-                        ? {
-                            type: 'spring',
-                            stiffness: 300,
-                            damping: 30,
-                          }
-                        : {
-                            duration: 0.8,
-                            ease: [0.22, 1, 0.36, 1],
-                          }
+                        ? { duration: 0.3, ease: [0.22, 1, 0.36, 1] }
+                        : { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
                     }
                     style={{
                       width: dimensions.cardWidth,
                       height: dimensions.cardHeight,
                       willChange: isHeroFeaturesAnimating ? 'transform, opacity' : 'auto',
                     }}
-                    className={`relative shrink-0 ${
-                      activeView === 'features' && isCenterCard
-                        ? 'z-30 pointer-events-auto cursor-default'
-                        : activeView === 'features' && isReachableFlank
-                        ? 'z-20 pointer-events-auto cursor-pointer hover:opacity-85'
-                        : activeView === 'features' && isFlank
-                        ? 'z-20 pointer-events-none cursor-default'
-                        : 'z-0 pointer-events-none'
+                    className={`relative shrink-0 transition-shadow duration-300 ${
+                      activeView === 'hero'
+                        ? isHomeHeroSlot
+                          ? 'z-20 pointer-events-none'
+                          : 'z-0 pointer-events-none'
+                        : isActive
+                        ? 'z-20 drop-shadow-2xl cursor-default'
+                        : dist === 1
+                        ? 'z-10 cursor-pointer hover:opacity-100'
+                        : 'z-0 cursor-pointer hover:opacity-95'
                     }`}
                   >
                     <PhoneFrame
-                      screenImage={item.screenImage}
+                      screenImage={
+                        hasEnteredFeatures || isHomeHeroSlot
+                          ? item.screenImage
+                          : carouselItems[DEFAULT_CENTER_INDEX].screenImage
+                      }
                       alt={item.title}
-                      priority={idx === DEFAULT_CENTER_INDEX && activeView === 'hero'}
-                      isCenter={isCenterCard}
+                      priority={isHomeHeroSlot && activeView === 'hero'}
+                      isCenter={isActive}
                       className="h-full w-full"
                     />
-                  </motion.div>
-                </motion.div>
-              );
-            })}
-          </div>
+                  </motion.button>
+                );
+              })}
+            </motion.div>
+          )}
         </div>
 
-        {/* Bottom: Benefit Caption & 3 Reachable Pagination Dots (img2, img3, img4) */}
+        {/* Bottom: Benefit Caption & All 5 Pagination Dots */}
         <motion.div
           style={{
             opacity: controlsOpacity,
@@ -666,18 +711,18 @@ export function HeroTransitionStage({
           </div>
 
           <div className="flex items-center justify-center">
-            {REACHABLE_CENTER_INDICES.map((targetIdx, dotPos) => (
+            {carouselItems.map((item, i) => (
               <button
-                key={`dot-${targetIdx}`}
+                key={`dot-${item.id}`}
                 type="button"
-                onClick={() => isFeaturesActive && goToSlide(targetIdx)}
-                aria-label={`Go to benefit ${dotPos + 1} of ${REACHABLE_CENTER_INDICES.length}`}
+                onClick={() => isFeaturesActive && goToSlide(i)}
+                aria-label={`Go to benefit ${i + 1} of ${totalItems}`}
                 tabIndex={isFeaturesActive ? 0 : -1}
                 className="min-h-[44px] px-1.5 flex items-center justify-center cursor-pointer"
               >
                 <span
                   className={`block h-1.5 sm:h-2 rounded-full transition-all duration-200 ${
-                    targetIdx === activeIndex
+                    i === activeIndex
                       ? 'w-5 sm:w-6 bg-purple-700'
                       : 'w-1.5 sm:w-2 bg-slate-300 hover:bg-slate-400'
                   }`}
