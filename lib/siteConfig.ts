@@ -153,10 +153,12 @@ export const content = {
     ] as HowItWorksStep[],
   },
   downloadBlock: {
-    heading: `Get ${APP_NAME}`,
-    closer: 'Your Kalyani Motors dealership, service bay, and garage — ready in your pocket.',
+    heading: 'Download the Kalyani Motors Super App',
+    closer:
+      'Your one app for Arena, Nexa and True Value — explore cars, book services, get offers, and manage your ownership with ease.',
+    compatibilityLabel: 'Works on iPhone & Android',
     qrLabel: 'Scan to download',
-    qrHint: 'Works on iPhone & Android',
+    qrHint: 'Get the app instantly on your phone.',
   },
   footer: {
     tagline: 'Arena, Nexa & TrueValue in one app. Simplifying every mile with Kalyani Motors.',
