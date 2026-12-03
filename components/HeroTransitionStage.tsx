@@ -261,6 +261,7 @@ export function HeroTransitionStage({
               </p>
               <div className="mt-4 flex flex-col items-center">
                 <button
+                  id="hero-get-app-cta"
                   type="button"
                   onClick={triggerDownloadPopover}
                   className="inline-flex items-center justify-center gap-2.5 px-6 min-h-[44px] text-sm font-bold text-white bg-purple-700 hover:bg-purple-800 rounded-full shadow-md shadow-purple-900/15 cursor-pointer"
@@ -439,6 +440,7 @@ export function HeroTransitionStage({
 
           <div className="mt-4 flex flex-col items-center">
             <button
+              id="hero-get-app-cta"
               type="button"
               onClick={triggerDownloadPopover}
               className="inline-flex items-center justify-center gap-2.5 px-6 min-h-[44px] text-sm font-bold text-white bg-purple-700 hover:bg-purple-800 rounded-full shadow-md shadow-purple-900/15 active:scale-[0.98] transition-transform duration-150 cursor-pointer pointer-events-auto"
