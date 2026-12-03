@@ -11,7 +11,11 @@ import {
   QR_IMAGE_SRC,
   content,
 } from '@/lib/siteConfig';
-import { OPEN_DOWNLOAD_EVENT } from '@/lib/downloadTrigger';
+import {
+  OPEN_DOWNLOAD_EVENT,
+  STAGE_CHANGE_EVENT,
+  type StageChangeDetail,
+} from '@/lib/downloadTrigger';
 
 type MobileOS = 'ios' | 'android' | 'other';
 
@@ -34,6 +38,7 @@ export function FloatingDownload() {
   const prefersReducedMotion = useReducedMotion();
   const [isHoverCapable, setIsHoverCapable] = useState<boolean>(detectHoverCapable);
   const [mobileOS] = useState<MobileOS>(detectMobileOS);
+  const [isDarkPage, setIsDarkPage] = useState<boolean>(false);
 
   // Desktop card state
   const [isDesktopOpen, setIsDesktopOpen] = useState(false);
@@ -62,6 +67,37 @@ export function FloatingDownload() {
       setIsSheetOpen(true);
     }
   }, []);
+
+  // Adapt button contrast when the dark Download finale page is active
+  useEffect(() => {
+    const handleStageChange = (e: Event) => {
+      const detail = (e as CustomEvent<StageChangeDetail>).detail;
+      if (typeof detail?.isDarkPage === 'boolean') {
+        setIsDarkPage(detail.isDarkPage);
+      }
+    };
+    window.addEventListener(STAGE_CHANGE_EVENT, handleStageChange);
+
+    // Fallback when stacked scrolling is active (prefers-reduced-motion)
+    let observer: IntersectionObserver | null = null;
+    if (prefersReducedMotion && typeof IntersectionObserver !== 'undefined') {
+      const darkEl = document.getElementById('store-download');
+      if (darkEl) {
+        observer = new IntersectionObserver(
+          (entries) => {
+            setIsDarkPage(entries[0]?.isIntersecting ?? false);
+          },
+          { threshold: 0.3 }
+        );
+        observer.observe(darkEl);
+      }
+    }
+
+    return () => {
+      window.removeEventListener(STAGE_CHANGE_EVENT, handleStageChange);
+      observer?.disconnect();
+    };
+  }, [prefersReducedMotion]);
 
   // Listen to shared trigger from Hero "Get App" CTA
   useEffect(() => {
@@ -271,7 +307,11 @@ export function FloatingDownload() {
           aria-label={`Download ${APP_NAME}`}
           aria-expanded={isDesktopOpen}
           aria-controls="desktop-download-card"
-          className="w-12 h-12 rounded-full bg-slate-900 hover:bg-purple-700 text-white shadow-lg shadow-slate-950/20 border border-white/15 flex items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer"
+          className={`w-12 h-12 rounded-full shadow-lg border flex items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer ${
+            isDarkPage
+              ? 'bg-white hover:bg-purple-100 text-slate-900 border-white/80 shadow-black/40'
+              : 'bg-slate-900 hover:bg-purple-700 text-white border-white/15 shadow-slate-950/20'
+          }`}
         >
           <QrCode className="w-5 h-5" aria-hidden="true" />
         </button>
@@ -293,7 +333,11 @@ export function FloatingDownload() {
           aria-label="Get App"
           aria-expanded={isSheetOpen}
           aria-controls="mobile-download-sheet"
-          className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-full bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow-lg shadow-purple-950/25 active:scale-95 transition-transform duration-150 cursor-pointer"
+          className={`inline-flex items-center gap-2 px-4 min-h-[44px] rounded-full bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow-lg active:scale-95 transition-transform duration-150 cursor-pointer ${
+            isDarkPage
+              ? 'ring-1 ring-white/30 shadow-black/40'
+              : 'shadow-purple-950/25'
+          }`}
         >
           <Smartphone className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Get App</span>

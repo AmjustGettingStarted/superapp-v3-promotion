@@ -1,5 +1,5 @@
 import React from 'react';
-import { HeroTransitionStage } from '@/components/HeroTransitionStage';
+import { PinnedStage } from '@/components/PinnedStage';
 import { WhyDownloadSection } from '@/components/WhyDownloadSection';
 import { DownloadSection } from '@/components/DownloadSection';
 import { Footer } from '@/components/Footer';
@@ -12,6 +12,13 @@ interface LandingPageProps {
 }
 
 export function LandingPage({ verifiedInvoiceUrl, customerName }: LandingPageProps) {
+  const downloadFinale = (
+    <div className="min-h-[100svh] flex flex-col justify-between bg-[#0f172a]">
+      <DownloadSection />
+      <Footer downloadUrl={verifiedInvoiceUrl} />
+    </div>
+  );
+
   return (
     <div className="flex-1 w-full flex flex-col bg-[#f6f7fb]">
       {verifiedInvoiceUrl && (
@@ -22,10 +29,10 @@ export function LandingPage({ verifiedInvoiceUrl, customerName }: LandingPagePro
       )}
 
       <main className="flex-1 w-full flex flex-col bg-[#f6f7fb]">
-        <HeroTransitionStage />
-        <WhyDownloadSection />
-        <DownloadSection />
-        <Footer downloadUrl={verifiedInvoiceUrl} />
+        <PinnedStage
+          whyDownloadSlot={<WhyDownloadSection />}
+          downloadSlot={downloadFinale}
+        />
       </main>
 
       <FloatingDownloadLoader />

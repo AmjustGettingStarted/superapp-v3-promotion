@@ -7,10 +7,6 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Smartphone, ChevronDown, ArrowUpRight } from 'lucide-react';
 import { APP_NAME, APP_STORE_URL, PLAY_STORE_URL } from '@/lib/siteConfig';
 
-interface TopBarProps {
-  visible?: boolean;
-}
-
 function AppleLogoIcon({ className = 'w-5 h-5' }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -42,7 +38,7 @@ function GooglePlayIcon({ className = 'w-5 h-5' }: { className?: string }) {
   );
 }
 
-export function TopBar({ visible = false }: TopBarProps) {
+export function TopBar() {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -95,44 +91,26 @@ export function TopBar({ visible = false }: TopBarProps) {
   }, []);
 
   return (
-    <motion.header
-      initial={false}
-      animate={{
-        y: visible ? 0 : -72,
-        opacity: visible ? 1 : 0,
-      }}
-      transition={
-        prefersReducedMotion
-          ? { duration: 0 }
-          : {
-              type: 'spring',
-              stiffness: 280,
-              damping: 26,
-            }
-      }
-      aria-hidden={!visible}
-      className={`fixed top-0 left-0 right-0 z-[60] w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)] ${
-        visible ? 'pointer-events-auto' : 'pointer-events-none'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <header className="relative z-30 w-full bg-transparent">
+      <div className="max-w-7xl mx-auto px-6 md:px-10 py-4 md:py-5 flex items-center justify-between gap-3">
         <Link
           href="/"
           aria-label={`${APP_NAME} home`}
-          className="flex items-center gap-2 transition-opacity hover:opacity-90 min-h-[44px]"
+          className="flex items-center transition-opacity hover:opacity-90 min-h-[44px] shrink-0"
         >
-          <div className="relative h-8 sm:h-9 w-28 sm:w-36">
+          <div className="relative h-7 sm:h-9 w-24 sm:w-32 md:w-36">
             <Image
               src="/assets/logos/kalyani-motors.png"
               alt="Kalyani Motors Logo"
               fill
+              priority
               className="object-contain object-left"
-              sizes="(max-width: 640px) 112px, 144px"
+              sizes="(max-width: 640px) 96px, 144px"
             />
           </div>
         </Link>
 
-        <div className="flex items-center gap-2.5 sm:gap-4 md:gap-5">
+        <div className="flex items-center gap-2.5 sm:gap-4 md:gap-5 shrink-0">
           <div
             ref={containerRef}
             className="relative"
@@ -144,8 +122,7 @@ export function TopBar({ visible = false }: TopBarProps) {
               onClick={() => setIsOpen((prev) => !prev)}
               aria-expanded={isOpen}
               aria-haspopup="true"
-              tabIndex={visible ? 0 : -1}
-              className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 min-h-[44px] text-xs sm:text-sm font-semibold tracking-tight text-white bg-slate-900 hover:bg-slate-800 rounded-full shadow-sm transition-transform duration-150 active:scale-[0.98] cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 min-h-[44px] text-xs sm:text-sm font-semibold tracking-tight text-white bg-slate-900 hover:bg-slate-800 rounded-full shadow-sm transition-transform duration-150 active:scale-[0.98] cursor-pointer"
             >
               <Smartphone className="w-3.5 h-3.5 text-slate-300 shrink-0" aria-hidden="true" />
               <span>Get App</span>
@@ -218,19 +195,20 @@ export function TopBar({ visible = false }: TopBarProps) {
             </AnimatePresence>
           </div>
 
-          <div className="hidden sm:block h-5 w-px bg-slate-200" />
+          <div className="hidden sm:block h-5 w-px bg-slate-300/70" />
 
-          <div className="relative h-6 sm:h-7 w-24 sm:w-40 shrink-0">
+          <div className="relative h-5 sm:h-7 w-24 sm:w-36 md:w-40 shrink-0">
             <Image
               src="/assets/logos/maruti-suzuki.png"
               alt="Maruti Suzuki Logo"
               fill
+              priority
               className="object-contain object-right"
               sizes="(max-width: 640px) 96px, 160px"
             />
           </div>
         </div>
       </div>
-    </motion.header>
+    </header>
   );
 }

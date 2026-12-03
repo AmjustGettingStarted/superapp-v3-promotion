@@ -7,17 +7,8 @@ export interface CarouselItem {
   isHome?: boolean;
 }
 
-export type BenefitIconKey = 'calendar' | 'key' | 'layers' | 'bell';
-
-export interface WhyDownloadCard {
-  id: string;
-  icon: BenefitIconKey;
-  title: string;
-  description: string;
-}
-
-export interface HowItWorksStep {
-  step: string;
+export interface WhyDownloadBenefit {
+  numeral: string;
   title: string;
   description: string;
 }
@@ -102,55 +93,27 @@ export const content = {
     ] as CarouselItem[],
   },
   whyDownload: {
-    eyebrow: 'Why Download',
-    headingPrefix: 'The Kalyani Motors app for a simpler',
-    headingAccent: 'car ownership.',
-    subheading:
-      'Book services, track your car, manage documents, and stay updated — all in one app.',
-    cards: [
+    eyebrow: 'Why download',
+    heading: 'One calm home for everything you drive.',
+    benefits: [
       {
-        id: 'book-track-services',
-        icon: 'calendar',
-        title: 'Book & track services',
-        description: 'Schedule a service, request a pickup, and track it in real time.',
+        numeral: '01',
+        title: 'Everything in one app',
+        description: 'Arena, Nexa and TrueValue, one login.',
       },
       {
-        id: 'owner-benefits',
-        icon: 'key',
-        title: 'Owner benefits',
-        description: 'Get exclusive service offers, festival deals, and genuine accessories.',
+        numeral: '02',
+        title: 'Test drive or service in seconds',
+        description: "Pick a slot and you're done.",
       },
       {
-        id: 'documents-ready',
-        icon: 'layers',
-        title: 'Documents, always ready',
-        description: 'Access your service records, invoices, and ownership documents anytime.',
+        numeral: '03',
+        title: 'Your car, always in order',
+        description: 'Documents, service history and offers in one place.',
       },
-      {
-        id: 'stay-in-loop',
-        icon: 'bell',
-        title: 'Stay in the loop',
-        description: 'Get service reminders, new launches, and offers from Maruti Suzuki.',
-      },
-    ] as WhyDownloadCard[],
+    ] as WhyDownloadBenefit[],
     howItWorksLabel: 'How it works',
-    steps: [
-      {
-        step: '1',
-        title: 'Download',
-        description: 'Get the free app from the App Store or Google Play.',
-      },
-      {
-        step: '2',
-        title: 'Sign in',
-        description: 'Verify with your mobile number in seconds.',
-      },
-      {
-        step: '3',
-        title: 'Book / Explore',
-        description: 'Schedule a test drive, service, or check offers.',
-      },
-    ] as HowItWorksStep[],
+    howItWorksSteps: ['Download', 'Sign in', 'Book / Explore'],
   },
   downloadBlock: {
     heading: 'Download the Kalyani Motors Super App',

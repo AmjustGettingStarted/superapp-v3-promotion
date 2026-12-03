@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --header-h: 4rem;
   --background: #f6f7fb;
   --foreground: #0f172a;
   --brand-purple: #7e22ce;
