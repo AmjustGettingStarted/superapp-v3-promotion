@@ -81,7 +81,7 @@ export const content = {
   whyDownload: {
     eyebrow: 'Why download',
     heading: 'One calm home for everything you drive.',
-    screenImage: '/assets/screens/with-podium-mockup.png',
+    screenImage: '/assets/screens/with-podium-mockup2.png',
     benefits: [
       {
         numeral: '01',
