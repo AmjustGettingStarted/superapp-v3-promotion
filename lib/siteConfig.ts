@@ -109,7 +109,7 @@ export const content = {
     compatibilityLabel: 'Works on iPhone & Android',
     qrLabel: 'Scan to download',
     qrHint: 'Get the app instantly on your phone.',
-    screenImage: '/assets/screens/img5.png',
+    screenImage: '/assets/screens/store-mock.png',
   },
   footer: {
     tagline: 'Arena, Nexa & TrueValue in one app. Simplifying every mile with Kalyani Motors.',

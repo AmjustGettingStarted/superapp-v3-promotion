@@ -1,6 +1,5 @@
 import React from 'react';
 import Image from 'next/image';
-import { PhoneFrame } from './PhoneFrame';
 import {
   APP_NAME,
   APP_STORE_URL,
@@ -67,14 +66,17 @@ export function DownloadSection() {
             {closer}
           </p>
 
-          {/* Mobile-only Phone Mockup placed between description and store buttons */}
-          <div className="md:hidden w-[175px] sm:w-[210px] max-w-[210px] mx-auto my-5 sm:my-6">
-            <PhoneFrame
-              screenImage={screenImage}
-              alt={`${APP_NAME} onboarding screen`}
-              priority={false}
-              isCenter={false}
-              className="w-full"
+          {/* Mobile-only Store Mockup placed between description and store buttons */}
+          <div className="md:hidden w-full max-w-[210px] mx-auto my-5 sm:my-6">
+            <Image
+              src={screenImage}
+              alt={`${APP_NAME} on Google Play and App Store`}
+              width={3000}
+              height={3000}
+              quality={80}
+              loading="lazy"
+              sizes="210px"
+              className="w-full max-w-[210px] h-auto object-contain mx-auto"
             />
           </div>
 
@@ -119,17 +121,18 @@ export function DownloadSection() {
           <p className="mt-4 text-xs text-slate-400">{compatibilityLabel}</p>
         </div>
 
-        {/* Center: Desktop / Tablet Phone Image (hidden on mobile where it appears above CTAs) */}
+        {/* Center: Desktop / Tablet Store Mockup (hidden on mobile where it appears above CTAs) */}
         <div className="hidden md:flex md:col-span-5 lg:col-span-3 justify-center items-center">
-          <div className="w-[155px] lg:w-[185px]">
-            <PhoneFrame
-              screenImage={screenImage}
-              alt={`${APP_NAME} onboarding screen`}
-              priority={false}
-              isCenter={false}
-              className="w-full"
-            />
-          </div>
+          <Image
+            src={screenImage}
+            alt={`${APP_NAME} on Google Play and App Store`}
+            width={3000}
+            height={3000}
+            quality={80}
+            loading="lazy"
+            sizes="260px"
+            className="w-full max-w-[210px] md:max-w-[260px] h-auto object-contain mx-auto"
+          />
         </div>
 
         {/* Right: Desktop White QR Card (hidden on mobile) */}
