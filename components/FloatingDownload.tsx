@@ -38,7 +38,12 @@ export function FloatingDownload() {
   const prefersReducedMotion = useReducedMotion();
   const [isHoverCapable, setIsHoverCapable] = useState<boolean>(detectHoverCapable);
   const [mobileOS] = useState<MobileOS>(detectMobileOS);
-  const [isDarkPage, setIsDarkPage] = useState<boolean>(false);
+  const [isDarkPage, setIsDarkPage] = useState<boolean>(
+    () => (typeof window !== 'undefined' ? Boolean(window.__kalyaniLastStage?.isDarkPage) : false)
+  );
+  const [isPastHero, setIsPastHero] = useState<boolean>(
+    () => (typeof window !== 'undefined' ? (window.__kalyaniLastStage?.activePage ?? 0) >= 1 : false)
+  );
 
   // Desktop card state
   const [isDesktopOpen, setIsDesktopOpen] = useState(false);
@@ -49,7 +54,7 @@ export function FloatingDownload() {
   // Mobile sheet state
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
-  const closeSheetBtnRef = useRef<HTMLButtonElement>(null);
+  const sheetContainerRef = useRef<HTMLDivElement>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
 
   // Listen for media query changes (e.g., tablet keyboard/mouse attach or DevTools toggle)
@@ -69,10 +74,13 @@ export function FloatingDownload() {
     }
   }, []);
 
-  // Adapt button contrast and hide desktop floating QR when the dark Download finale (with large QR) is active
+  // Track stage changes & Hero CTA visibility so mobile "Get App" stays hidden until scrolled past Hero
   useEffect(() => {
     const handleStageChange = (e: Event) => {
       const detail = (e as CustomEvent<StageChangeDetail>).detail;
+      if (typeof detail?.activePage === 'number') {
+        setIsPastHero(detail.activePage >= 1);
+      }
       if (typeof detail?.isDarkPage === 'boolean') {
         setIsDarkPage(detail.isDarkPage);
         if (detail.isDarkPage) {
@@ -82,28 +90,45 @@ export function FloatingDownload() {
     };
     window.addEventListener(STAGE_CHANGE_EVENT, handleStageChange);
 
-    // Fallback when stacked scrolling is active (prefers-reduced-motion)
-    let observer: IntersectionObserver | null = null;
-    if (prefersReducedMotion && typeof IntersectionObserver !== 'undefined') {
-      const darkEl = document.getElementById('store-download');
-      if (darkEl) {
-        observer = new IntersectionObserver(
+    let heroObserver: IntersectionObserver | null = null;
+    let darkObserver: IntersectionObserver | null = null;
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      const heroCtaEl = document.getElementById('hero-get-app-cta');
+      if (heroCtaEl && prefersReducedMotion) {
+        heroObserver = new IntersectionObserver(
           (entries) => {
-            const visible = entries[0]?.isIntersecting ?? false;
-            setIsDarkPage(visible);
-            if (visible) {
-              setIsDesktopOpen(false);
-            }
+            const inView = entries[0]?.isIntersecting ?? true;
+            setIsPastHero(!inView);
           },
-          { threshold: 0.3 }
+          { threshold: 0.1 }
         );
-        observer.observe(darkEl);
+        heroObserver.observe(heroCtaEl);
+      }
+
+      if (prefersReducedMotion) {
+        const darkEl =
+          document.getElementById('download-section') || document.getElementById('store-download');
+        if (darkEl) {
+          darkObserver = new IntersectionObserver(
+            (entries) => {
+              const visible = entries[0]?.isIntersecting ?? false;
+              setIsDarkPage(visible);
+              if (visible) {
+                setIsDesktopOpen(false);
+              }
+            },
+            { threshold: 0.1 }
+          );
+          darkObserver.observe(darkEl);
+        }
       }
     }
 
     return () => {
       window.removeEventListener(STAGE_CHANGE_EVENT, handleStageChange);
-      observer?.disconnect();
+      heroObserver?.disconnect();
+      darkObserver?.disconnect();
     };
   }, [prefersReducedMotion]);
 
@@ -153,12 +178,12 @@ export function FloatingDownload() {
     });
   }, []);
 
-  // Mobile sheet: Esc + focus close button on open
+  // Mobile sheet: Esc + focus sheet container (not inner buttons) on open
   useEffect(() => {
     if (!isSheetOpen) return;
 
     requestAnimationFrame(() => {
-      closeSheetBtnRef.current?.focus();
+      sheetContainerRef.current?.focus({ preventScroll: true });
     });
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -269,8 +294,8 @@ export function FloatingDownload() {
           prefersReducedMotion ? 'duration-0' : 'duration-200'
         } ${
           isHiddenOnDownloadSection
-            ? 'opacity-0 scale-95 pointer-events-none'
-            : 'opacity-100 scale-100 pointer-events-auto'
+            ? 'opacity-0 translate-y-4 pointer-events-none'
+            : 'opacity-100 translate-y-0 pointer-events-auto'
         }`}
       >
         <AnimatePresence>
@@ -382,10 +407,22 @@ export function FloatingDownload() {
     );
   }
 
+  const showMobileFloater = isPastHero && !isDarkPage;
+
   return (
     <>
-      {/* Mobile Floating "Get App" Pill */}
-      <div className="fixed bottom-4 right-4 z-50">
+      {/* Mobile Floating "Get App" Pill (visible only after Hero and before bottom Download/Footer) */}
+      <div
+        aria-hidden={!showMobileFloater}
+        inert={!showMobileFloater ? true : undefined}
+        className={`fixed bottom-4 right-4 z-50 transition-[opacity,transform] ${
+          prefersReducedMotion ? 'duration-0' : 'duration-200'
+        } ${
+          showMobileFloater
+            ? 'opacity-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 translate-y-4 pointer-events-none'
+        }`}
+      >
         <button
           ref={mobileTriggerRef}
           type="button"
@@ -393,14 +430,11 @@ export function FloatingDownload() {
             lastFocusedRef.current = document.activeElement as HTMLElement | null;
             setIsSheetOpen(true);
           }}
+          tabIndex={showMobileFloater ? 0 : -1}
           aria-label="Get App"
           aria-expanded={isSheetOpen}
           aria-controls="mobile-download-sheet"
-          className={`inline-flex items-center gap-2 px-4 min-h-[44px] rounded-full bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow-lg active:scale-95 transition-transform duration-150 cursor-pointer ${
-            isDarkPage
-              ? 'ring-1 ring-white/30 shadow-black/40'
-              : 'shadow-purple-950/25'
-          }`}
+          className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-full bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow-lg shadow-purple-950/25 active:scale-95 transition-transform duration-150 cursor-pointer"
         >
           <Smartphone className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Get App</span>
@@ -422,15 +456,17 @@ export function FloatingDownload() {
             />
 
             <motion.div
+              ref={sheetContainerRef}
               id="mobile-download-sheet"
               role="dialog"
               aria-modal="true"
               aria-labelledby="mobile-sheet-title"
+              tabIndex={-1}
               initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: '100%' }}
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: '100%' }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 w-full max-w-md rounded-t-3xl bg-white border-t border-slate-200 px-5 pt-4 pb-8 shadow-2xl"
+              className="relative z-10 w-full max-w-md rounded-t-3xl bg-white border-t border-slate-200 px-5 pt-4 pb-8 shadow-2xl focus:outline-none"
             >
               <div className="w-10 h-1 rounded-full bg-slate-200 mx-auto mb-3" aria-hidden="true" />
 
@@ -443,17 +479,17 @@ export function FloatingDownload() {
                 </div>
 
                 <button
-                  ref={closeSheetBtnRef}
                   type="button"
                   onClick={closeSheet}
                   aria-label="Close download sheet"
-                  className="w-11 h-11 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0 cursor-pointer"
+                  className="w-11 h-11 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600/50 focus-visible:ring-offset-2"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="mt-5 flex flex-col gap-3">
+              {/* Clean centered 2-column store CTAs */}
+              <div className="mt-5 grid grid-cols-2 gap-3 w-full">
                 {stores.map((store) => (
                   <a
                     key={store.id}
@@ -462,28 +498,72 @@ export function FloatingDownload() {
                     rel={store.href === '#' ? undefined : 'noopener noreferrer'}
                     onClick={closeSheet}
                     aria-label={store.label}
-                    className={`flex items-center justify-between p-2.5 min-h-[56px] rounded-2xl border transition-transform active:scale-[0.98] ${
-                      store.highlighted
-                        ? 'border-purple-500 bg-purple-50/70 ring-2 ring-purple-500/20'
-                        : 'border-slate-200 bg-slate-50/70'
-                    }`}
+                    className="w-full flex items-center justify-center gap-2.5 px-3 py-3 min-h-[56px] rounded-2xl bg-slate-950 hover:bg-slate-900 text-white transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600/50 focus-visible:ring-offset-2"
                   >
-                    <div className="relative h-11 w-40 shrink-0">
-                      <Image
-                        src={store.badgeSrc}
-                        alt={store.label}
-                        fill
-                        className="object-contain object-left"
-                        sizes="160px"
-                      />
-                    </div>
-                    {store.hint && (
-                      <span className="text-[11px] font-bold text-purple-700 px-2.5 py-1 rounded-full bg-purple-100">
-                        {store.hint}
-                      </span>
+                    {store.id === 'appstore' ? (
+                      <svg
+                        className="w-6 h-6 text-white shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.84c.67-.82 1.13-1.96.99-3.12-1.01.05-2.24.69-2.94 1.51-.62.72-1.16 1.88-1.02 3 .01 0 .07.01.12.01 1.05 0 2.18-.58 2.85-1.4z" />
+                      </svg>
+                    ) : (
+                      <svg
+                        className="w-6 h-6 shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M3.609 1.814L13.793 12 3.61 22.186A2.25 2.25 0 0 1 3 20.625V3.375c0-.621.252-1.217.609-1.561z"
+                          fill="#00D2FF"
+                        />
+                        <path
+                          d="M17.18 8.613L13.793 12l3.387 3.387 3.83-2.176c1.08-.613 1.08-1.809 0-2.422l-3.83-2.176z"
+                          fill="#FFC107"
+                        />
+                        <path
+                          d="M13.793 12L3.609 1.814c.34-.34.82-.53 1.341-.234l12.23 6.945L13.793 12z"
+                          fill="#00E676"
+                        />
+                        <path
+                          d="M13.793 12l3.387 3.475-12.23 6.945c-.521.296-1.001.106-1.341-.234L13.793 12z"
+                          fill="#FF3D57"
+                        />
+                      </svg>
                     )}
+
+                    <span className="flex flex-col text-left leading-tight">
+                      <span className="text-[10px] font-medium text-slate-300 leading-none">
+                        {store.id === 'appstore' ? 'Download on the' : 'GET IT ON'}
+                      </span>
+                      <span className="text-sm font-bold text-white leading-tight mt-0.5">
+                        {store.id === 'appstore' ? 'App Store' : 'Google Play'}
+                      </span>
+                    </span>
                   </a>
                 ))}
+              </div>
+
+              {/* Divider + Centered QR Code Card */}
+              <div className="border-t border-slate-100 my-4" />
+
+              <div className="bg-slate-50 rounded-2xl p-4 flex flex-col items-center justify-center">
+                <div className="relative w-32 h-32 rounded-xl bg-white p-2 border border-slate-100 shadow-xs">
+                  <Image
+                    src={QR_IMAGE_SRC}
+                    alt={`QR code to download ${APP_NAME}`}
+                    fill
+                    loading="lazy"
+                    className="object-contain p-1.5"
+                    sizes="128px"
+                  />
+                </div>
+                <p className="text-xs text-slate-500 mt-2 font-medium">
+                  Scan with camera to download
+                </p>
               </div>
             </motion.div>
           </div>

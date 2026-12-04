@@ -110,10 +110,10 @@ export function TopBar() {
           </div>
         </Link>
 
-        <div className="flex items-center gap-2.5 sm:gap-4 md:gap-5 shrink-0">
+        <div className="flex items-center gap-4 md:gap-5 shrink-0">
           <div
             ref={containerRef}
-            className="relative"
+            className="relative hidden md:block"
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
           >
@@ -122,7 +122,7 @@ export function TopBar() {
               onClick={() => setIsOpen((prev) => !prev)}
               aria-expanded={isOpen}
               aria-haspopup="true"
-              className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 min-h-[44px] text-xs sm:text-sm font-semibold tracking-tight text-white bg-slate-900 hover:bg-slate-800 rounded-full shadow-sm transition-transform duration-150 active:scale-[0.98] cursor-pointer"
+              className="hidden md:inline-flex items-center justify-center gap-2 px-4 min-h-[44px] text-sm font-semibold tracking-tight text-white bg-slate-900 hover:bg-slate-800 rounded-full shadow-sm transition-transform duration-150 active:scale-[0.98] cursor-pointer"
             >
               <Smartphone className="w-3.5 h-3.5 text-slate-300 shrink-0" aria-hidden="true" />
               <span>Get App</span>
@@ -195,7 +195,7 @@ export function TopBar() {
             </AnimatePresence>
           </div>
 
-          <div className="hidden sm:block h-5 w-px bg-slate-300/70" />
+          <div className="hidden md:block h-5 w-px bg-slate-300/70" />
 
           <div className="relative h-5 sm:h-7 w-24 sm:w-36 md:w-40 shrink-0">
             <Image

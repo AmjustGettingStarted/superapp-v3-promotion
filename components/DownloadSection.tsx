@@ -1,6 +1,5 @@
 import React from 'react';
 import Image from 'next/image';
-import { PhoneFrame } from './PhoneFrame';
 import {
   APP_NAME,
   APP_STORE_URL,
@@ -41,24 +40,39 @@ function GooglePlayTriangleIcon({ className = 'w-7 h-7' }: { className?: string 
 }
 
 export function DownloadSection() {
-  const { heading, closer, compatibilityLabel, qrLabel, screenImage } = content.downloadBlock;
+  const { heading, closer, compatibilityLabel, qrLabel, qrHint, screenImage } =
+    content.downloadBlock;
 
   return (
     <section
       id="store-download"
       aria-labelledby="download-block-heading"
-      className="w-full flex-1 flex flex-col justify-center bg-[#0f172a] text-slate-50 px-5 sm:px-6 lg:px-8 py-6 sm:py-10"
+      className="w-full flex-1 flex flex-col justify-center bg-[#0f172a] text-slate-50 px-5 sm:px-6 lg:px-10 py-6 sm:py-10"
     >
-      <div className="max-w-6xl w-full mx-auto grid grid-cols-1 md:grid-cols-12 items-center gap-6 sm:gap-8 lg:gap-10">
-        {/* Left: Headline, One Supporting Line, High-Contrast White Store Pills */}
-        <div className="md:col-span-7 lg:col-span-6 flex flex-col items-center md:items-start text-center md:text-left">
+      <div className="max-w-7xl w-full mx-auto grid grid-cols-1 md:grid-cols-2 items-center gap-8 md:gap-12 lg:gap-16">
+        {/* Desktop Left Column: Dual-Phone Store Showcase */}
+        <div className="hidden md:flex justify-center items-center">
+          <Image
+            src={screenImage}
+            alt={`${APP_NAME} on Google Play and App Store`}
+            width={3000}
+            height={3000}
+            quality={80}
+            loading="lazy"
+            sizes="(max-width: 1023px) 440px, 540px"
+            className="w-full max-w-[440px] lg:max-w-[540px] lg:max-h-[66svh] h-auto object-contain mx-auto"
+          />
+        </div>
+
+        {/* Right Column (Desktop) / Single Column (Mobile): Content + QR + Store CTAs */}
+        <div className="flex flex-col items-center text-center md:items-start md:text-left">
           <span className="text-[11px] font-bold uppercase tracking-widest text-purple-400">
             Get the app
           </span>
 
           <h2
             id="download-block-heading"
-            className="mt-1.5 text-2xl sm:text-4xl lg:text-[42px] font-black text-white tracking-tight leading-[1.1] max-w-md"
+            className="mt-1.5 text-2xl sm:text-4xl lg:text-[42px] font-black text-white tracking-tight leading-[1.1] max-w-lg"
           >
             {heading}
           </h2>
@@ -67,20 +81,55 @@ export function DownloadSection() {
             {closer}
           </p>
 
-          <div className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center md:justify-start gap-4">
+          {/* Mobile-only Store Mockup placed between description and store buttons */}
+          <div className="md:hidden w-full max-w-[210px] mx-auto my-5 sm:my-6">
+            <Image
+              src={screenImage}
+              alt={`${APP_NAME} on Google Play and App Store`}
+              width={3000}
+              height={3000}
+              quality={80}
+              loading="lazy"
+              sizes="210px"
+              className="w-full max-w-[210px] h-auto object-contain mx-auto"
+            />
+          </div>
+
+          {/* Desktop-only QR Code Block */}
+          <div className="hidden md:flex items-center gap-4 mt-6">
+            <div className="relative w-28 h-28 lg:w-32 lg:h-32 p-2.5 bg-white rounded-2xl shadow-lg shrink-0">
+              <Image
+                src={QR_IMAGE_SRC}
+                alt={`QR code to download ${APP_NAME}`}
+                fill
+                loading="lazy"
+                className="object-contain p-2"
+                sizes="128px"
+              />
+            </div>
+            <div className="flex flex-col text-left">
+              <span className="text-sm font-semibold text-white">{qrLabel}</span>
+              <span className="mt-1 text-xs text-slate-400 max-w-[160px] leading-snug">
+                {qrHint}
+              </span>
+            </div>
+          </div>
+
+          {/* Store CTA Buttons */}
+          <div className="mt-1 md:mt-6 grid grid-cols-2 gap-3 w-full max-w-sm mx-auto md:flex md:flex-wrap md:max-w-none md:mx-0 md:justify-start md:gap-3">
             <a
               href={APP_STORE_URL}
               target={APP_STORE_URL === '#' ? undefined : '_blank'}
               rel={APP_STORE_URL === '#' ? undefined : 'noopener noreferrer'}
               aria-label={`Download ${APP_NAME} on the App Store`}
-              className="inline-flex items-center gap-3.5 min-h-[44px] bg-[#F8F9FA] hover:bg-white text-[#11131F] rounded-2xl px-6 py-3.5 border-0 shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-[transform,background-color] duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-2.5 h-12 rounded-full px-5 py-2 bg-gradient-to-b from-white to-[#ECEEF1] border border-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_20px_rgba(0,0,0,0.4)] hover:-translate-y-0.5 hover:brightness-[1.03] active:translate-y-0 transition-all duration-200 whitespace-nowrap"
             >
-              <AppleStoreIcon className="w-7 h-7 text-black shrink-0" />
-              <span className="flex flex-col text-left leading-tight">
-                <span className="text-[11px] font-medium tracking-wide text-slate-500">
-                  Download on the
+              <AppleStoreIcon className="w-5 h-5 text-[#1E242B] shrink-0" />
+              <span className="flex flex-col text-left leading-none gap-0.5">
+                <span className="text-[9px] font-medium uppercase tracking-wider text-[#646A73] whitespace-nowrap">
+                  DOWNLOAD ON THE
                 </span>
-                <span className="text-lg font-semibold text-slate-900 tracking-tight">
+                <span className="text-sm font-medium tracking-tight text-[#374151] whitespace-nowrap">
                   App Store
                 </span>
               </span>
@@ -91,49 +140,21 @@ export function DownloadSection() {
               target={PLAY_STORE_URL === '#' ? undefined : '_blank'}
               rel={PLAY_STORE_URL === '#' ? undefined : 'noopener noreferrer'}
               aria-label={`Get ${APP_NAME} on Google Play`}
-              className="inline-flex items-center gap-3.5 min-h-[44px] bg-[#F8F9FA] hover:bg-white text-[#11131F] rounded-2xl px-6 py-3.5 border-0 shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-[transform,background-color] duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-2.5 h-12 rounded-full px-5 py-2 bg-gradient-to-b from-white to-[#ECEEF1] border border-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_20px_rgba(0,0,0,0.4)] hover:-translate-y-0.5 hover:brightness-[1.03] active:translate-y-0 transition-all duration-200 whitespace-nowrap"
             >
-              <GooglePlayTriangleIcon className="w-7 h-7 shrink-0" />
-              <span className="flex flex-col text-left leading-tight">
-                <span className="text-[11px] font-medium tracking-wide text-slate-500 uppercase">
+              <GooglePlayTriangleIcon className="w-5 h-5 shrink-0" />
+              <span className="flex flex-col text-left leading-none gap-0.5">
+                <span className="text-[9px] font-medium uppercase tracking-wider text-[#646A73] whitespace-nowrap">
                   GET IT ON
                 </span>
-                <span className="text-lg font-semibold text-slate-900 tracking-tight">
+                <span className="text-sm font-medium tracking-tight text-[#374151] whitespace-nowrap">
                   Google Play
                 </span>
               </span>
             </a>
           </div>
 
-          <p className="mt-4 text-xs text-slate-400">{compatibilityLabel}</p>
-        </div>
-
-        {/* Center / Mobile Tucked: Phone Image */}
-        <div className="md:col-span-5 lg:col-span-3 flex justify-center items-center">
-          <div className="w-[108px] sm:w-[155px] lg:w-[185px]">
-            <PhoneFrame
-              screenImage={screenImage}
-              alt={`${APP_NAME} onboarding screen`}
-              priority={false}
-              isCenter={false}
-              className="w-full"
-            />
-          </div>
-        </div>
-
-        {/* Right: Desktop White QR Card (hidden on mobile) */}
-        <div className="hidden md:flex md:col-span-12 lg:col-span-3 flex-col items-center justify-center text-center">
-          <div className="relative w-32 h-32 lg:w-36 lg:h-36 rounded-2xl bg-white p-2.5">
-            <Image
-              src={QR_IMAGE_SRC}
-              alt={`QR code to download ${APP_NAME}`}
-              fill
-              loading="lazy"
-              className="object-contain p-2"
-              sizes="144px"
-            />
-          </div>
-          <span className="mt-3 text-xs sm:text-sm font-semibold text-white">{qrLabel}</span>
+          <p className="mt-3 text-xs text-slate-400">{compatibilityLabel}</p>
         </div>
       </div>
     </section>

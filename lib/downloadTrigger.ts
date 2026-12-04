@@ -10,6 +10,7 @@ export interface StageChangeDetail {
 declare global {
   interface Window {
     __kalyaniPendingDownloadOpen?: boolean;
+    __kalyaniLastStage?: StageChangeDetail;
   }
 }
 
@@ -24,6 +25,7 @@ export function triggerDownloadPopover() {
 
 export function broadcastStageChange(detail: StageChangeDetail) {
   if (typeof window === 'undefined') return;
+  window.__kalyaniLastStage = detail;
   window.dispatchEvent(new CustomEvent<StageChangeDetail>(STAGE_CHANGE_EVENT, { detail }));
 }
 

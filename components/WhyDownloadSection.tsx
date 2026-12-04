@@ -1,5 +1,5 @@
 import React from 'react';
-import { PhoneFrame } from './PhoneFrame';
+import Image from 'next/image';
 import { APP_NAME, content } from '@/lib/siteConfig';
 
 export function WhyDownloadSection() {
@@ -10,12 +10,12 @@ export function WhyDownloadSection() {
     <section
       id="why-download"
       aria-labelledby="why-download-heading"
-      className="w-full min-h-[100svh] bg-white flex flex-col justify-center"
+      className="w-full min-h-[100svh] bg-white flex flex-col justify-center lg:min-h-screen lg:flex lg:items-center"
     >
-      <div className="w-full max-w-6xl mx-auto px-6 md:px-10 py-10 sm:py-14 flex flex-col justify-center">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <div className="w-full max-w-6xl mx-auto px-6 md:px-10 py-10 sm:py-14 flex flex-col justify-center lg:max-w-[1440px] lg:px-12 lg:py-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:grid-cols-2 lg:items-center lg:gap-8">
           {/* Left Column: Eyebrow, Bold Headline, 3 Numeral Benefits + Quiet 1-Line Strip */}
-          <div className="md:col-span-7 lg:col-span-7">
+          <div className="md:col-span-7 lg:col-span-1 lg:max-w-xl lg:w-full lg:mx-auto">
             <span className="text-[11px] font-bold uppercase tracking-widest text-purple-700">
               {eyebrow}
             </span>
@@ -64,17 +64,18 @@ export function WhyDownloadSection() {
             </p>
           </div>
 
-          {/* Right Column: Phone Image */}
-          <div className="md:col-span-5 lg:col-span-5 flex justify-center">
-            <div className="w-[120px] sm:w-[170px] lg:w-[215px]">
-              <PhoneFrame
-                screenImage={screenImage}
-                alt={`${APP_NAME} vehicle listing screen`}
-                priority={false}
-                isCenter
-                className="w-full"
-              />
-            </div>
+          {/* Right Column: Podium Phone Mockup */}
+          <div className="md:col-span-5 lg:col-span-1 flex justify-center lg:w-full">
+            <Image
+              src={screenImage}
+              alt={`${APP_NAME} podium showcase`}
+              width={2456}
+              height={3109}
+              quality={80}
+              loading="lazy"
+              sizes="(max-width: 640px) 340px, (max-width: 1023px) 380px, 720px"
+              className="w-full max-w-[340px] sm:max-w-[380px] h-auto object-contain mx-auto lg:max-w-full lg:w-auto lg:h-[88vh] lg:max-h-[90vh]"
+            />
           </div>
         </div>
       </div>
