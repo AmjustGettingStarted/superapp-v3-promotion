@@ -1,5 +1,5 @@
 import React from 'react';
-import { PhoneFrame } from './PhoneFrame';
+import Image from 'next/image';
 import { APP_NAME, content } from '@/lib/siteConfig';
 
 export function WhyDownloadSection() {
@@ -64,17 +64,18 @@ export function WhyDownloadSection() {
             </p>
           </div>
 
-          {/* Right Column: Phone Image */}
+          {/* Right Column: Podium Phone Mockup */}
           <div className="md:col-span-5 lg:col-span-5 flex justify-center">
-            <div className="w-[120px] sm:w-[170px] lg:w-[215px]">
-              <PhoneFrame
-                screenImage={screenImage}
-                alt={`${APP_NAME} vehicle listing screen`}
-                priority={false}
-                isCenter
-                className="w-full"
-              />
-            </div>
+            <Image
+              src={screenImage}
+              alt={`${APP_NAME} podium showcase`}
+              width={2456}
+              height={3109}
+              quality={80}
+              loading="lazy"
+              sizes="(max-width: 640px) 340px, 380px"
+              className="w-full max-w-[340px] sm:max-w-[380px] h-auto object-contain mx-auto"
+            />
           </div>
         </div>
       </div>

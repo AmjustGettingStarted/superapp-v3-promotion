@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { X, CheckCircle2 } from 'lucide-react';
 import { APP_NAME, QR_IMAGE_SRC, siteConfig } from '@/lib/siteConfig';
@@ -39,17 +39,18 @@ interface InvoicePopupProps {
   customerName?: string;
 }
 
+const emptySubscribe = () => () => {};
+function getClientPlatform(): Platform {
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+  if (/Android/i.test(ua)) return 'android';
+  return 'other';
+}
+
 export function InvoicePopup({ invoiceUrl }: InvoicePopupProps) {
   const [isOpen, setIsOpen] = useState(true);
-  const [platform, setPlatform] = useState<Platform>('other');
+  const platform = useSyncExternalStore<Platform>(emptySubscribe, getClientPlatform, () => 'other');
   const modalRef = useRef<HTMLDivElement>(null);
-
-  // Detect OS so the matching store becomes the primary CTA
-  useEffect(() => {
-    const ua = navigator.userAgent || '';
-    if (/iPhone|iPad|iPod/i.test(ua)) setPlatform('ios');
-    else if (/Android/i.test(ua)) setPlatform('android');
-  }, []);
 
   const triggerDownload = useCallback(() => {
     try {

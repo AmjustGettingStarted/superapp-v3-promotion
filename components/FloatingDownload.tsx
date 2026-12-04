@@ -38,8 +38,12 @@ export function FloatingDownload() {
   const prefersReducedMotion = useReducedMotion();
   const [isHoverCapable, setIsHoverCapable] = useState<boolean>(detectHoverCapable);
   const [mobileOS] = useState<MobileOS>(detectMobileOS);
-  const [isDarkPage, setIsDarkPage] = useState<boolean>(false);
-  const [isPastHero, setIsPastHero] = useState<boolean>(false);
+  const [isDarkPage, setIsDarkPage] = useState<boolean>(
+    () => (typeof window !== 'undefined' ? Boolean(window.__kalyaniLastStage?.isDarkPage) : false)
+  );
+  const [isPastHero, setIsPastHero] = useState<boolean>(
+    () => (typeof window !== 'undefined' ? (window.__kalyaniLastStage?.activePage ?? 0) >= 1 : false)
+  );
 
   // Desktop card state
   const [isDesktopOpen, setIsDesktopOpen] = useState(false);
@@ -103,7 +107,8 @@ export function FloatingDownload() {
       }
 
       if (prefersReducedMotion) {
-        const darkEl = document.getElementById('store-download');
+        const darkEl =
+          document.getElementById('download-section') || document.getElementById('store-download');
         if (darkEl) {
           darkObserver = new IntersectionObserver(
             (entries) => {
@@ -113,7 +118,7 @@ export function FloatingDownload() {
                 setIsDesktopOpen(false);
               }
             },
-            { threshold: 0.3 }
+            { threshold: 0.1 }
           );
           darkObserver.observe(darkEl);
         }
@@ -289,8 +294,8 @@ export function FloatingDownload() {
           prefersReducedMotion ? 'duration-0' : 'duration-200'
         } ${
           isHiddenOnDownloadSection
-            ? 'opacity-0 scale-95 pointer-events-none'
-            : 'opacity-100 scale-100 pointer-events-auto'
+            ? 'opacity-0 translate-y-4 pointer-events-none'
+            : 'opacity-100 translate-y-0 pointer-events-auto'
         }`}
       >
         <AnimatePresence>
@@ -402,15 +407,18 @@ export function FloatingDownload() {
     );
   }
 
+  const showMobileFloater = isPastHero && !isDarkPage;
+
   return (
     <>
-      {/* Mobile Floating "Get App" Pill (hidden while Hero CTA is active, fades in after Hero) */}
+      {/* Mobile Floating "Get App" Pill (visible only after Hero and before bottom Download/Footer) */}
       <div
-        aria-hidden={!isPastHero}
+        aria-hidden={!showMobileFloater}
+        inert={!showMobileFloater ? true : undefined}
         className={`fixed bottom-4 right-4 z-50 transition-[opacity,transform] ${
           prefersReducedMotion ? 'duration-0' : 'duration-200'
         } ${
-          isPastHero
+          showMobileFloater
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-4 pointer-events-none'
         }`}
@@ -422,15 +430,11 @@ export function FloatingDownload() {
             lastFocusedRef.current = document.activeElement as HTMLElement | null;
             setIsSheetOpen(true);
           }}
-          tabIndex={isPastHero ? 0 : -1}
+          tabIndex={showMobileFloater ? 0 : -1}
           aria-label="Get App"
           aria-expanded={isSheetOpen}
           aria-controls="mobile-download-sheet"
-          className={`inline-flex items-center gap-2 px-4 min-h-[44px] rounded-full bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow-lg active:scale-95 transition-transform duration-150 cursor-pointer ${
-            isDarkPage
-              ? 'ring-1 ring-white/30 shadow-black/40'
-              : 'shadow-purple-950/25'
-          }`}
+          className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-full bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow-lg shadow-purple-950/25 active:scale-95 transition-transform duration-150 cursor-pointer"
         >
           <Smartphone className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Get App</span>
