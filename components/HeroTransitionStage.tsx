@@ -10,6 +10,7 @@ import {
 import { ChevronLeft, ChevronRight, Power } from 'lucide-react';
 import { PhoneFrame } from './PhoneFrame';
 import { TopBar } from './TopBar';
+import { PixelDissolveOverlay, type DissolveOrigin } from './PixelDissolveOverlay';
 import { content } from '@/lib/siteConfig';
 import { triggerDownloadPopover } from '@/lib/downloadTrigger';
 
@@ -22,7 +23,11 @@ interface HeroTransitionStageProps {
   activePage: number;
   isAnimating: boolean;
   prefersReducedMotion: boolean;
-  onStartFeatures?: () => void;
+  dissolveOrigin?: DissolveOrigin | null;
+  isDissolving?: boolean;
+  onStartFeatures?: (origin?: DissolveOrigin) => void;
+  onDissolveOpaqueReady?: () => void;
+  onDissolveComplete?: () => void;
   registerResetToHome?: (fn: () => void) => void;
 }
 
@@ -63,7 +68,7 @@ function StaticHeroCards({ className = '' }: { className?: string }) {
 }
 
 interface PushToStartButtonProps {
-  onPress: () => void;
+  onPress: (origin?: DissolveOrigin) => void;
   isBeamActive: boolean;
   prefersReducedMotion: boolean;
   tabIndex?: number;
@@ -78,15 +83,33 @@ function PushToStartControl({
   buttonId,
 }: PushToStartButtonProps) {
   const [isPressed, setIsPressed] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   const handleClick = () => {
     setIsPressed(true);
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       navigator.vibrate(10);
     }
+
+    let origin: DissolveOrigin | undefined;
+    const btn = buttonRef.current;
+    const heroEl = btn?.closest('#hero');
+    if (btn && heroEl) {
+      const btnRect = btn.getBoundingClientRect();
+      const heroRect = heroEl.getBoundingClientRect();
+      if (heroRect.width > 0 && heroRect.height > 0) {
+        const rawX = (btnRect.left + btnRect.width / 2 - heroRect.left) / heroRect.width;
+        const rawY = 1 - (btnRect.top + btnRect.height / 2 - heroRect.top) / heroRect.height;
+        origin = {
+          x: Math.max(0.05, Math.min(0.95, rawX)),
+          y: Math.max(0.05, Math.min(0.95, rawY)),
+        };
+      }
+    }
+
     setTimeout(() => {
       setIsPressed(false);
-      onPress();
+      onPress(origin);
     }, prefersReducedMotion ? 0 : 110);
   };
 
@@ -128,6 +151,7 @@ function PushToStartControl({
         </svg>
 
         <button
+          ref={buttonRef}
           id={buttonId}
           data-hero-cta="true"
           type="button"
@@ -166,7 +190,11 @@ export function HeroTransitionStage({
   activePage,
   isAnimating,
   prefersReducedMotion,
+  dissolveOrigin = null,
+  isDissolving = false,
   onStartFeatures,
+  onDissolveOpaqueReady,
+  onDissolveComplete,
   registerResetToHome,
 }: HeroTransitionStageProps) {
   const heroSectionRef = useRef<HTMLElement>(null);
@@ -177,7 +205,7 @@ export function HeroTransitionStage({
 
   const [isHeroVisible, setIsHeroVisible] = useState(true);
   const activeView: 'hero' | 'features' = activePage === 0 ? 'hero' : 'features';
-  const isFeaturesActive = activePage === 1 && !isAnimating;
+  const isFeaturesActive = activePage === 1 && !isAnimating && !isDissolving;
   const [hasEnteredFeatures, setHasEnteredFeatures] = useState(activePage >= 1);
 
   // Bounded index 0..4, defaulting to 2 (img3.png)
@@ -333,15 +361,15 @@ export function HeroTransitionStage({
     [prefersReducedMotion]
   );
 
-  // Sync mobile CSS scroll-snap container when entering Features
+  // Sync mobile CSS scroll-snap container as soon as Features mounts (even under opaque dissolve)
   useEffect(() => {
-    if (!isMdUp && isFeaturesActive) {
+    if (!isMdUp && activeView === 'features' && !isAnimating) {
       const raf = requestAnimationFrame(() => {
         scrollSnapToIndex(activeIndex, false);
       });
       return () => cancelAnimationFrame(raf);
     }
-  }, [isMdUp, isFeaturesActive, activeIndex, scrollSnapToIndex]);
+  }, [isMdUp, activeView, isAnimating, activeIndex, scrollSnapToIndex]);
 
   const goToSlide = useCallback(
     (targetIndex: number) => {
@@ -665,8 +693,8 @@ export function HeroTransitionStage({
             <div className="hidden md:flex mt-6">
               <PushToStartControl
                 buttonId="hero-get-app-cta-desktop"
-                onPress={() => onStartFeatures?.()}
-                isBeamActive={isHeroVisible && activeView === 'hero'}
+                onPress={(origin) => onStartFeatures?.(origin)}
+                isBeamActive={isHeroVisible && activeView === 'hero' && !isDissolving}
                 prefersReducedMotion={prefersReducedMotion}
                 tabIndex={activeView === 'hero' ? 0 : -1}
               />
@@ -704,8 +732,8 @@ export function HeroTransitionStage({
           <div className="md:hidden shrink-0 flex justify-center pt-1 pb-1">
             <PushToStartControl
               buttonId="hero-get-app-cta-mobile"
-              onPress={() => onStartFeatures?.()}
-              isBeamActive={isHeroVisible && activeView === 'hero'}
+              onPress={(origin) => onStartFeatures?.(origin)}
+              isBeamActive={isHeroVisible && activeView === 'hero' && !isDissolving}
               prefersReducedMotion={prefersReducedMotion}
               tabIndex={activeView === 'hero' ? 0 : -1}
             />
@@ -1010,6 +1038,15 @@ export function HeroTransitionStage({
           </div>
         </motion.div>
       </div>
+
+      {dissolveOrigin && (
+        <PixelDissolveOverlay
+          origin={dissolveOrigin}
+          duration={1.35}
+          onOpaqueReady={() => onDissolveOpaqueReady?.()}
+          onComplete={() => onDissolveComplete?.()}
+        />
+      )}
     </section>
   );
 }

@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSectionCrossfade } from '@/hooks/useSectionCrossfade';
 import { HeroTransitionStage } from './HeroTransitionStage';
+import type { DissolveOrigin } from './PixelDissolveOverlay';
 import {
   NAVIGATE_PAGE_EVENT,
   broadcastStageChange,
@@ -17,6 +18,8 @@ const TOTAL_STAGE_PAGES = 2; // 0: Hero, 1: Features (WhyDownload & Download flo
 
 export function PinnedStage({ whyDownloadSlot, downloadSlot }: PinnedStageProps) {
   const resetCarouselToHomeRef = useRef<(() => void) | null>(null);
+  const [dissolveOrigin, setDissolveOrigin] = useState<DissolveOrigin | null>(null);
+  const isDissolving = Boolean(dissolveOrigin);
 
   const {
     activePage,
@@ -27,6 +30,7 @@ export function PinnedStage({ whyDownloadSlot, downloadSlot }: PinnedStageProps)
   } = useSectionCrossfade({
     totalPages: TOTAL_STAGE_PAGES,
     initialPage: 0,
+    isBlocked: isDissolving,
     onBeforeNavigate: (fromPage, toPage) => {
       if (fromPage >= 1 && toPage === 0) {
         resetCarouselToHomeRef.current?.();
@@ -77,9 +81,26 @@ export function PinnedStage({ whyDownloadSlot, downloadSlot }: PinnedStageProps)
     return () => window.removeEventListener(NAVIGATE_PAGE_EVENT, handleNavigate);
   }, [goToPage]);
 
-  const handleStartFeatures = useCallback(() => {
-    goToPage(1);
+  const handleStartFeatures = useCallback(
+    (origin?: DissolveOrigin) => {
+      if (prefersReducedMotion || !origin) {
+        goToPage(1);
+        return;
+      }
+      if (!isDissolving) {
+        setDissolveOrigin(origin);
+      }
+    },
+    [goToPage, isDissolving, prefersReducedMotion]
+  );
+
+  const handleDissolveOpaqueReady = useCallback(() => {
+    goToPage(1, { instant: true });
   }, [goToPage]);
+
+  const handleDissolveComplete = useCallback(() => {
+    setDissolveOrigin(null);
+  }, []);
 
   if (prefersReducedMotion) {
     return (
@@ -106,7 +127,11 @@ export function PinnedStage({ whyDownloadSlot, downloadSlot }: PinnedStageProps)
         activePage={activePage}
         isAnimating={isAnimating}
         prefersReducedMotion={false}
+        dissolveOrigin={dissolveOrigin}
+        isDissolving={isDissolving}
         onStartFeatures={handleStartFeatures}
+        onDissolveOpaqueReady={handleDissolveOpaqueReady}
+        onDissolveComplete={handleDissolveComplete}
         registerResetToHome={(fn) => {
           resetCarouselToHomeRef.current = fn;
         }}

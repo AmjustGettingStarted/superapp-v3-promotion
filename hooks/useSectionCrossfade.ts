@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { animate, useMotionValue, useReducedMotion, type MotionValue } from 'motion/react';
+import { animate, useMotionValue, type MotionValue } from 'motion/react';
 
 export const STAGE_TRANSITION_DURATION = 0.8;
 export const STAGE_TRANSITION_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -11,6 +11,7 @@ const TOP_SETTLE_MS = 280;
 interface UseSectionCrossfadeOptions {
   totalPages?: number;
   initialPage?: number;
+  isBlocked?: boolean;
   onBeforeNavigate?: (fromPage: number, toPage: number) => void;
   onProgressUpdate?: (latest: number) => void;
   onPageSettled?: (pageIndex: number) => void;
@@ -35,18 +36,33 @@ export interface UseSectionCrossfadeResult {
 export function useSectionCrossfade({
   totalPages = 2,
   initialPage = 0,
+  isBlocked = false,
   onBeforeNavigate,
   onProgressUpdate,
   onPageSettled,
 }: UseSectionCrossfadeOptions = {}): UseSectionCrossfadeResult {
-  const prefersReducedMotion = Boolean(useReducedMotion());
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(false);
   const [activePage, setActivePage] = useState<number>(initialPage);
   const activePageRef = useRef<number>(initialPage);
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
   const isAnimatingRef = useRef<boolean>(false);
+  const isBlockedRef = useRef<boolean>(isBlocked);
   const lastTransitionEndTimeRef = useRef<number>(0);
   const atTopSinceRef = useRef<number>(0);
   const [isDesktop, setIsDesktop] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setPrefersReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  useEffect(() => {
+    isBlockedRef.current = isBlocked;
+  }, [isBlocked]);
 
   const stageProgress = useMotionValue<number>(initialPage);
 
@@ -144,7 +160,7 @@ export function useSectionCrossfade({
       const now = Date.now();
       const scrollY = window.scrollY;
 
-      if (isAnimatingRef.current) {
+      if (isAnimatingRef.current || isBlockedRef.current) {
         e.preventDefault();
         return;
       }
@@ -204,7 +220,7 @@ export function useSectionCrossfade({
       const scrollY = window.scrollY;
       if (scrollY > 4 && activePageRef.current === 1) return;
 
-      if (isAnimatingRef.current) {
+      if (isAnimatingRef.current || isBlockedRef.current) {
         if (e.cancelable) e.preventDefault();
         return;
       }
@@ -246,7 +262,7 @@ export function useSectionCrossfade({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (window.scrollY > 4 && activePageRef.current === 1) return;
 
-      if (isAnimatingRef.current) {
+      if (isAnimatingRef.current || isBlockedRef.current) {
         if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) {
           e.preventDefault();
         }
