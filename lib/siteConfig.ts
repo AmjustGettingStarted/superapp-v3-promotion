@@ -151,11 +151,19 @@ export const content = {
   },
   invoicePopup: {
     verifiedChip: 'Payment verified',
-    headline: 'Keep your invoice in the Super App',
-    urgencyLine: 'Invoice ready — this WhatsApp link expires in 7 days.',
+    headline: 'Keep this invoice in the Super App',
+    urgencyChip: 'WhatsApp link expires in 7 days',
     vaultPitch:
       'Store all receipts, payment and service history in a permanent vault, with 1-tap invoice sharing.',
-    closeAndDownloadLabel: 'Close & download invoice',
+    appStoreLabel: 'Download on the',
+    appStoreName: 'App Store',
+    playStoreLabel: 'Get it on',
+    playStoreName: 'Google Play',
+    alsoOnPrefix: 'Also on',
+    qrLabel: 'Scan to download',
+    downloadInvoiceLabel: 'Download invoice (PDF)',
+    downloadInvoiceAriaLabel: 'Download invoice as PDF',
+    closeLabel: 'Close',
   },
 };
 
