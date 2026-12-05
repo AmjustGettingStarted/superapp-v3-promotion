@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { QrCode, Smartphone, X } from 'lucide-react';
+import { Button as MovingBorderButton } from '@/components/ui/moving-border';
 import {
   APP_NAME,
   APP_STORE_URL,
@@ -270,41 +271,41 @@ export function FloatingDownload() {
   const stores =
     mobileOS === 'android'
       ? [
-          {
-            id: 'play' as const,
-            eyebrow: 'GET IT ON',
-            name: 'Google Play',
-            ariaLabel: 'Get it on Google Play',
-            href: PLAY_STORE_URL,
-            isPrimary: true,
-          },
-          {
-            id: 'appstore' as const,
-            eyebrow: 'DOWNLOAD ON THE',
-            name: 'App Store',
-            ariaLabel: 'Download on the App Store',
-            href: APP_STORE_URL,
-            isPrimary: false,
-          },
-        ]
+        {
+          id: 'play' as const,
+          eyebrow: 'GET IT ON',
+          name: 'Google Play',
+          ariaLabel: 'Get it on Google Play',
+          href: PLAY_STORE_URL,
+          isPrimary: true,
+        },
+        {
+          id: 'appstore' as const,
+          eyebrow: 'DOWNLOAD ON THE',
+          name: 'App Store',
+          ariaLabel: 'Download on the App Store',
+          href: APP_STORE_URL,
+          isPrimary: false,
+        },
+      ]
       : [
-          {
-            id: 'appstore' as const,
-            eyebrow: 'DOWNLOAD ON THE',
-            name: 'App Store',
-            ariaLabel: 'Download on the App Store',
-            href: APP_STORE_URL,
-            isPrimary: true,
-          },
-          {
-            id: 'play' as const,
-            eyebrow: 'GET IT ON',
-            name: 'Google Play',
-            ariaLabel: 'Get it on Google Play',
-            href: PLAY_STORE_URL,
-            isPrimary: false,
-          },
-        ];
+        {
+          id: 'appstore' as const,
+          eyebrow: 'DOWNLOAD ON THE',
+          name: 'App Store',
+          ariaLabel: 'Download on the App Store',
+          href: APP_STORE_URL,
+          isPrimary: true,
+        },
+        {
+          id: 'play' as const,
+          eyebrow: 'GET IT ON',
+          name: 'Google Play',
+          ariaLabel: 'Get it on Google Play',
+          href: PLAY_STORE_URL,
+          isPrimary: false,
+        },
+      ];
 
   if (isHoverCapable) {
     const isContainerVisible = showFloatingTrigger || isDesktopOpen;
@@ -318,13 +319,11 @@ export function FloatingDownload() {
         onBlur={handleDesktopBlur}
         aria-hidden={!isContainerVisible}
         inert={!isContainerVisible ? true : undefined}
-        className={`fixed bottom-6 right-6 z-50 flex flex-col items-end transition-[opacity,transform] ${
-          prefersReducedMotion ? 'duration-0' : 'duration-200'
-        } ${
-          isContainerVisible
+        className={`fixed bottom-6 right-6 z-50 flex flex-col items-end transition-[opacity,transform] ${prefersReducedMotion ? 'duration-0' : 'duration-200'
+          } ${isContainerVisible
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-4 pointer-events-none'
-        }`}
+          }`}
       >
         <AnimatePresence>
           {isDesktopOpen && (
@@ -387,17 +386,24 @@ export function FloatingDownload() {
               Scan QR
             </span>
 
-            <button
+            <MovingBorderButton
               type="button"
               onClick={() => setIsDesktopOpen((prev) => !prev)}
               tabIndex={showFloatingTrigger ? 0 : -1}
               aria-label={`Scan QR to download ${APP_NAME}`}
               aria-expanded={isDesktopOpen}
               aria-controls="desktop-download-card"
-              className="w-14 h-14 rounded-full bg-[#421d24] hover:bg-[#2d1217] text-[#ffffff] border border-[#f2f0eb]/25 flex items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4c7ff] focus-visible:ring-offset-2"
+              borderRadius="9999px"
+              rx="50%"
+              ry="50%"
+              duration={2800}
+              paused={!showFloatingTrigger || isDesktopOpen}
+              containerClassName="h-14 w-14 bg-[#6e3a46] p-[1.5px] transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4c7ff] focus-visible:ring-offset-2"
+              borderClassName="h-14 w-14 bg-[radial-gradient(#a855f7_40%,#714cb6_65%,transparent_78%)] opacity-100"
+              className="border-0 bg-[#421d24] hover:bg-[#2d1217] text-[#ffffff] backdrop-blur-none"
             >
               <QrCode className="w-6 h-6" aria-hidden="true" />
-            </button>
+            </MovingBorderButton>
           </div>
         )}
       </div>
@@ -410,15 +416,13 @@ export function FloatingDownload() {
       <div
         aria-hidden={!showFloatingTrigger}
         inert={!showFloatingTrigger ? true : undefined}
-        className={`fixed bottom-4 right-4 z-50 transition-[opacity,transform] ${
-          prefersReducedMotion ? 'duration-0' : 'duration-200'
-        } ${
-          showFloatingTrigger
+        className={`fixed bottom-4 right-4 z-50 transition-[opacity,transform] ${prefersReducedMotion ? 'duration-0' : 'duration-200'
+          } ${showFloatingTrigger
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-4 pointer-events-none'
-        }`}
+          }`}
       >
-        <button
+        <MovingBorderButton
           ref={mobileTriggerRef}
           type="button"
           onClick={() => {
@@ -429,11 +433,18 @@ export function FloatingDownload() {
           aria-label="Get App"
           aria-expanded={isSheetOpen}
           aria-controls="mobile-download-sheet"
-          className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-full bg-[#421d24] hover:bg-[#2d1217] text-[#ffffff] border border-[#f2f0eb]/25 text-sm font-medium active:scale-95 transition-transform duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4c7ff]"
+          borderRadius="9999px"
+          rx="22"
+          ry="22"
+          duration={3000}
+          paused={!showFloatingTrigger || isSheetOpen}
+          containerClassName="h-11 w-auto bg-[#6e3a46] p-[1.5px] active:scale-95 transition-transform duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4c7ff]"
+          borderClassName="h-16 w-16 bg-[radial-gradient(#a855f7_40%,#714cb6_65%,transparent_78%)] opacity-100"
+          className="gap-2 border-0 bg-[#421d24] hover:bg-[#2d1217] px-4 text-[#ffffff] text-sm font-medium whitespace-nowrap backdrop-blur-none"
         >
           <Smartphone className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Get App</span>
-        </button>
+        </MovingBorderButton>
       </div>
 
       {/* Mobile Bottom Sheet (OS-matched store buttons only, no QR) */}
@@ -492,17 +503,15 @@ export function FloatingDownload() {
                     rel={store.href === '#' ? undefined : 'noopener noreferrer'}
                     onClick={closeSheet}
                     aria-label={store.ariaLabel}
-                    className={`w-full flex items-center justify-center gap-3 px-4 min-h-[52px] rounded-full transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24] ${
-                      store.isPrimary
-                        ? 'bg-[#421d24] text-[#ffffff]'
-                        : 'bg-[#ffffff] border border-[#e3e3e2] text-[#292827]'
-                    }`}
+                    className={`w-full flex items-center justify-center gap-3 px-4 min-h-[52px] rounded-full transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24] ${store.isPrimary
+                      ? 'bg-[#421d24] text-[#ffffff]'
+                      : 'bg-[#ffffff] border border-[#e3e3e2] text-[#292827]'
+                      }`}
                   >
                     {store.id === 'appstore' ? (
                       <AppleIcon
-                        className={`w-5 h-5 shrink-0 ${
-                          store.isPrimary ? 'text-[#ffffff]' : 'text-[#292827]'
-                        }`}
+                        className={`w-5 h-5 shrink-0 ${store.isPrimary ? 'text-[#ffffff]' : 'text-[#292827]'
+                          }`}
                       />
                     ) : (
                       <PlayIcon className="w-5 h-5 shrink-0" />
@@ -510,9 +519,8 @@ export function FloatingDownload() {
 
                     <span className="flex flex-col text-left leading-tight">
                       <span
-                        className={`text-[10px] font-medium leading-none ${
-                          store.isPrimary ? 'text-[#f2f0eb]/75' : 'text-[#666666]'
-                        }`}
+                        className={`text-[10px] font-medium leading-none ${store.isPrimary ? 'text-[#f2f0eb]/75' : 'text-[#666666]'
+                          }`}
                       >
                         {store.eyebrow}
                       </span>

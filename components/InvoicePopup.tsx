@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { Check, Clock, Download, X } from 'lucide-react';
+import { Button as MovingBorderButton } from '@/components/ui/moving-border';
 import { APP_NAME, QR_IMAGE_SRC, content, siteConfig } from '@/lib/siteConfig';
 
 function ModalAppleIcon({ className = 'w-5 h-5' }: { className?: string }) {
@@ -34,7 +35,7 @@ interface InvoicePopupProps {
   customerName?: string;
 }
 
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 function getClientPlatform(): Platform {
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
   if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
@@ -69,12 +70,15 @@ export function InvoicePopup({ invoiceUrl }: InvoicePopupProps) {
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
+      document.documentElement.dataset.popupOpen = '';
       modalRef.current?.focus({ preventScroll: true });
     } else {
       document.body.style.overflow = '';
+      delete document.documentElement.dataset.popupOpen;
     }
     return () => {
       document.body.style.overflow = '';
+      delete document.documentElement.dataset.popupOpen;
     };
   }, [isOpen]);
 
@@ -227,11 +231,18 @@ export function InvoicePopup({ invoiceUrl }: InvoicePopupProps) {
             </p>
 
             {/* Primary OS-matched Wine CTA */}
-            <a
+            <MovingBorderButton
+              as="a"
               href={primary.url}
               {...extProps(primary.url)}
               aria-label={`${primary.label} ${primary.name}`}
-              className="mt-4 flex min-h-[56px] w-full items-center justify-center gap-3 rounded-[16px] bg-[#421d24] hover:bg-[#2d1217] px-5 text-[#f2f0eb] transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f2f0eb]"
+              borderRadius="1rem"
+              rx="16"
+              ry="16"
+              duration={3200}
+              containerClassName="mt-4 block h-14 w-full bg-[#6e3a46] p-[1.5px] transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f2f0eb]"
+              borderClassName="h-24 w-24 bg-[radial-gradient(#a855f7_40%,#714cb6_65%,transparent_78%)] opacity-100"
+              className="gap-3 border-0 bg-[#421d24] hover:bg-[#2d1217] px-5 text-[#f2f0eb] backdrop-blur-none"
             >
               <primary.Icon className="h-5 w-5 shrink-0" />
               <span className="flex flex-col text-left leading-tight">
@@ -240,7 +251,7 @@ export function InvoicePopup({ invoiceUrl }: InvoicePopupProps) {
                 </span>
                 <span className="text-base font-semibold">{primary.name}</span>
               </span>
-            </a>
+            </MovingBorderButton>
 
             {/* "Also on {other store}" text link */}
             <div className="mt-1 flex justify-center">
