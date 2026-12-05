@@ -1,16 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/lib/siteConfig";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -27,7 +23,7 @@ export const metadata: Metadata = {
         url: "/assets/hero-bg.jpg",
         width: 1200,
         height: 630,
-        alt: "Kalyani Motors App v3",
+        alt: "Kalyani Motors Super App Pro",
       },
     ],
     locale: "en_IN",
@@ -45,7 +41,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f7fb",
+  themeColor: "#421d24",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -59,10 +55,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} antialiased selection:bg-purple-700 selection:text-white bg-[#f6f7fb]`}
+      className={`${inter.variable} antialiased selection:bg-[#421d24] selection:text-[#f2f0eb] bg-[#f2f0eb]`}
     >
-      <body className="min-h-[100svh] flex flex-col bg-[#f6f7fb] text-slate-900">
-        <div className="flex-1 flex flex-col w-full bg-[#f6f7fb]">
+      <body className="min-h-[100svh] flex flex-col bg-[#f2f0eb] text-[#292827] font-sans">
+        <div className="flex-1 flex flex-col w-full bg-[#f2f0eb]">
           {children}
         </div>
       </body>

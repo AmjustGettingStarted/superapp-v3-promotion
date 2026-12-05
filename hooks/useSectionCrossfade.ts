@@ -6,11 +6,11 @@ import { animate, useMotionValue, useReducedMotion, type MotionValue } from 'mot
 export const STAGE_TRANSITION_DURATION = 0.8;
 export const STAGE_TRANSITION_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const GESTURE_COOLDOWN_MS = 450;
+const TOP_SETTLE_MS = 280;
 
 interface UseSectionCrossfadeOptions {
-  totalPages: number;
+  totalPages?: number;
   initialPage?: number;
-  getActiveScrollContainer?: (pageIndex: number) => HTMLElement | null;
   onBeforeNavigate?: (fromPage: number, toPage: number) => void;
   onProgressUpdate?: (latest: number) => void;
   onPageSettled?: (pageIndex: number) => void;
@@ -28,23 +28,24 @@ export interface UseSectionCrossfadeResult {
 }
 
 /**
- * Shared pinned-stage crossfade controller.
- * Drives discrete swift in-place transitions using the reference 0.8s [0.22, 1, 0.36, 1] curve.
+ * Hero <-> Features crossfade controller (pages 0 and 1).
+ * Once on Features (page 1), vertical scroll flows naturally down the rest of the document.
+ * Scrolling back to the very top and resting briefly allows returning to Hero (page 0).
  */
 export function useSectionCrossfade({
-  totalPages,
+  totalPages = 2,
   initialPage = 0,
-  getActiveScrollContainer,
   onBeforeNavigate,
   onProgressUpdate,
   onPageSettled,
-}: UseSectionCrossfadeOptions): UseSectionCrossfadeResult {
+}: UseSectionCrossfadeOptions = {}): UseSectionCrossfadeResult {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [activePage, setActivePage] = useState<number>(initialPage);
   const activePageRef = useRef<number>(initialPage);
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
   const isAnimatingRef = useRef<boolean>(false);
   const lastTransitionEndTimeRef = useRef<number>(0);
+  const atTopSinceRef = useRef<number>(0);
   const [isDesktop, setIsDesktop] = useState<boolean>(false);
 
   const stageProgress = useMotionValue<number>(initialPage);
@@ -57,6 +58,23 @@ export function useSectionCrossfade({
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
   }, []);
+
+  // Track when window.scrollY has rested at the top for Features -> Hero return
+  useEffect(() => {
+    if (typeof window === 'undefined' || prefersReducedMotion) return;
+    const syncScrollTop = () => {
+      if (window.scrollY <= 2) {
+        if (atTopSinceRef.current === 0) {
+          atTopSinceRef.current = Date.now();
+        }
+      } else {
+        atTopSinceRef.current = 0;
+      }
+    };
+    syncScrollTop();
+    window.addEventListener('scroll', syncScrollTop, { passive: true });
+    return () => window.removeEventListener('scroll', syncScrollTop);
+  }, [prefersReducedMotion]);
 
   const goToPage = useCallback(
     (rawTarget: number, options?: { instant?: boolean }) => {
@@ -91,6 +109,9 @@ export function useSectionCrossfade({
           isAnimatingRef.current = false;
           setIsAnimating(false);
           lastTransitionEndTimeRef.current = Date.now();
+          if (window.scrollY <= 2) {
+            atTopSinceRef.current = Date.now();
+          }
           onPageSettled?.(targetPage);
         },
       });
@@ -113,19 +134,7 @@ export function useSectionCrossfade({
     goToPage(activePageRef.current - 1);
   }, [goToPage]);
 
-  // Helper: check if the current slide can scroll internally before transitioning pages
-  const canScrollInternally = useCallback(
-    (direction: 'up' | 'down') => {
-      const el = getActiveScrollContainer?.(activePageRef.current);
-      if (!el) return false;
-      if (el.scrollHeight <= el.clientHeight + 2) return false;
-      if (direction === 'up') return el.scrollTop > 2;
-      return el.scrollTop + el.clientHeight < el.scrollHeight - 2;
-    },
-    [getActiveScrollContainer]
-  );
-
-  // Wheel gesture interceptor (disabled under prefers-reduced-motion)
+  // Wheel gesture interceptor ONLY at page top for Hero <-> Features
   useEffect(() => {
     if (prefersReducedMotion) return;
 
@@ -133,37 +142,43 @@ export function useSectionCrossfade({
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
 
       const now = Date.now();
+      const scrollY = window.scrollY;
 
       if (isAnimatingRef.current) {
         e.preventDefault();
         return;
       }
 
-      if (now - lastTransitionEndTimeRef.current < GESTURE_COOLDOWN_MS) {
+      if (now - lastTransitionEndTimeRef.current < GESTURE_COOLDOWN_MS && scrollY <= 4) {
         e.preventDefault();
         return;
       }
 
-      if (e.deltaY > 12) {
-        if (canScrollInternally('down')) return;
-        if (activePageRef.current < totalPages - 1) {
-          e.preventDefault();
-          nextPage();
-        }
-      } else if (e.deltaY < -12) {
-        if (canScrollInternally('up')) return;
-        if (activePageRef.current > 0) {
-          e.preventDefault();
-          prevPage();
-        }
+      // On Hero (page 0): downward scroll transitions to Features instead of skipping past Hero
+      if (activePageRef.current === 0 && e.deltaY > 12) {
+        e.preventDefault();
+        nextPage();
+        return;
+      }
+
+      // On Features (page 1) resting at top of document: upward scroll transitions back to Hero
+      if (
+        activePageRef.current === 1 &&
+        e.deltaY < -12 &&
+        scrollY <= 2 &&
+        atTopSinceRef.current > 0 &&
+        now - atTopSinceRef.current >= TOP_SETTLE_MS
+      ) {
+        e.preventDefault();
+        prevPage();
       }
     };
 
     window.addEventListener('wheel', handleWheel, { passive: false });
     return () => window.removeEventListener('wheel', handleWheel);
-  }, [canScrollInternally, nextPage, prefersReducedMotion, prevPage, totalPages]);
+  }, [nextPage, prefersReducedMotion, prevPage]);
 
-  // Touch swipe interceptor (disabled under prefers-reduced-motion)
+  // Touch swipe interceptor ONLY at page top for Hero <-> Features
   useEffect(() => {
     if (prefersReducedMotion) return;
 
@@ -186,29 +201,32 @@ export function useSectionCrossfade({
 
       if (Math.abs(deltaX) > Math.abs(deltaY)) return;
 
+      const scrollY = window.scrollY;
+      if (scrollY > 4 && activePageRef.current === 1) return;
+
       if (isAnimatingRef.current) {
         if (e.cancelable) e.preventDefault();
         return;
       }
 
       const now = Date.now();
-      if (now - lastTransitionEndTimeRef.current < GESTURE_COOLDOWN_MS) {
+      if (now - lastTransitionEndTimeRef.current < GESTURE_COOLDOWN_MS && scrollY <= 4) {
         if (e.cancelable) e.preventDefault();
         return;
       }
 
-      if (deltaY > 25) {
-        if (canScrollInternally('down')) return;
-        if (activePageRef.current < totalPages - 1) {
-          if (e.cancelable) e.preventDefault();
-          nextPage();
-        }
-      } else if (deltaY < -25) {
-        if (canScrollInternally('up')) return;
-        if (activePageRef.current > 0) {
-          if (e.cancelable) e.preventDefault();
-          prevPage();
-        }
+      if (activePageRef.current === 0 && deltaY > 25) {
+        if (e.cancelable) e.preventDefault();
+        nextPage();
+      } else if (
+        activePageRef.current === 1 &&
+        deltaY < -25 &&
+        scrollY <= 2 &&
+        atTopSinceRef.current > 0 &&
+        now - atTopSinceRef.current >= TOP_SETTLE_MS
+      ) {
+        if (e.cancelable) e.preventDefault();
+        prevPage();
       }
     };
 
@@ -219,13 +237,15 @@ export function useSectionCrossfade({
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchmove', handleTouchMove);
     };
-  }, [canScrollInternally, nextPage, prefersReducedMotion, prevPage, totalPages]);
+  }, [nextPage, prefersReducedMotion, prevPage]);
 
-  // Keyboard vertical navigation
+  // Keyboard vertical navigation at top of page
   useEffect(() => {
     if (prefersReducedMotion) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (window.scrollY > 4 && activePageRef.current === 1) return;
+
       if (isAnimatingRef.current) {
         if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) {
           e.preventDefault();
@@ -233,22 +253,18 @@ export function useSectionCrossfade({
         return;
       }
 
-      if (['ArrowDown', 'PageDown', ' '].includes(e.key)) {
-        if (activePageRef.current < totalPages - 1 && !canScrollInternally('down')) {
-          e.preventDefault();
-          nextPage();
-        }
-      } else if (['ArrowUp', 'PageUp'].includes(e.key)) {
-        if (activePageRef.current > 0 && !canScrollInternally('up')) {
-          e.preventDefault();
-          prevPage();
-        }
+      if (activePageRef.current === 0 && ['ArrowDown', 'PageDown', ' '].includes(e.key)) {
+        e.preventDefault();
+        nextPage();
+      } else if (activePageRef.current === 1 && window.scrollY <= 2 && ['ArrowUp', 'PageUp'].includes(e.key)) {
+        e.preventDefault();
+        prevPage();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [canScrollInternally, nextPage, prefersReducedMotion, prevPage, totalPages]);
+  }, [nextPage, prefersReducedMotion, prevPage]);
 
   return {
     activePage,

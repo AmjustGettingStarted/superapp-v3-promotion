@@ -10,79 +10,79 @@ interface FooterProps {
 
 export function Footer({ downloadUrl }: FooterProps) {
   return (
-    <footer className="relative w-full bg-[#0f172a] text-slate-300 border-t border-white/10 py-6 sm:py-8 px-5 sm:px-6 lg:px-8 shrink-0 overflow-hidden">
-      {/* Subtle bottom-right horizon accent matching reference */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_100%,rgba(37,99,235,0.22),transparent_60%)]"
-      />
-
-      <div className="relative z-10 max-w-6xl mx-auto flex flex-col sm:flex-row items-center sm:items-end justify-between gap-6">
-        {/* Left: Kalyani Logo | Tagline + Copyright */}
-        <div className="flex flex-col items-center sm:items-start text-center sm:text-left">
-          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-5">
-            <Link href="/" className="relative h-8 w-28 inline-block shrink-0">
+    <footer
+      id="site-footer"
+      className="relative w-full bg-[#421d24] text-[#f2f0eb] border-t border-[#f2f0eb]/15 py-8 sm:py-10 px-5 sm:px-8 shrink-0"
+    >
+      <div className="max-w-[1200px] mx-auto flex flex-col sm:flex-row items-start sm:items-end justify-between gap-8">
+        {/* Left: Kalyani Logo | Tagline + Re-download link + Copyright */}
+        <div className="flex flex-col items-start text-left">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+            <Link
+              href="/"
+              className="relative h-8 w-28 inline-block shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4c7ff] rounded-md"
+            >
               <Image
                 src="/assets/logos/kalyani-motors-white.png"
                 alt="Kalyani Motors Logo"
                 fill
                 loading="lazy"
-                className="object-contain object-center sm:object-left"
+                className="object-contain object-left"
                 sizes="112px"
               />
             </Link>
 
-            <div aria-hidden="true" className="hidden sm:block h-8 w-px bg-white/15 shrink-0" />
+            <div aria-hidden="true" className="hidden sm:block h-8 w-px bg-[#f2f0eb]/20 shrink-0" />
 
-            <p className="text-xs sm:text-[13px] text-slate-300 leading-relaxed max-w-xs">
+            <p className="text-sm text-[#f2f0eb]/80 leading-relaxed max-w-xs">
               {content.footer.tagline}
             </p>
           </div>
 
           {downloadUrl && (
-            <div className="mt-3">
+            <div className="mt-4">
               <a
                 href={downloadUrl}
                 download="Kalyani_Motors_Invoice.pdf"
-                className="inline-flex items-center gap-2 min-h-[44px] text-xs font-semibold text-purple-300 hover:text-purple-200 underline underline-offset-4"
+                className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-[#d4c7ff] hover:text-[#ffffff] underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4c7ff] rounded-md"
               >
-                <ShieldCheck className="w-4 h-4 text-purple-400" aria-hidden="true" />
+                <ShieldCheck className="w-4 h-4 text-[#d4c7ff]" aria-hidden="true" />
                 <span>Download invoice again (PDF)</span>
               </a>
             </div>
           )}
 
-          <p className="mt-4 sm:mt-5 text-[11px] sm:text-xs text-slate-400">
+          <p className="mt-4 sm:mt-5 text-xs text-[#f2f0eb]/65">
             {content.footer.copyright}
           </p>
         </div>
 
         {/* Right: Maruti Suzuki Logo, Authorised Dealer Tag & Visit Website CTA */}
-        <div className="flex flex-col items-center sm:items-end text-center sm:text-right shrink-0">
+        <div className="flex flex-col items-start sm:items-end text-left sm:text-right shrink-0">
           <div className="relative h-5 w-36">
             <Image
               src="/assets/logos/maruti-suzuki-white.png"
               alt="Maruti Suzuki"
               fill
               loading="lazy"
-              className="object-contain object-center sm:object-right"
+              className="object-contain object-left sm:object-right"
               sizes="144px"
             />
           </div>
 
-          <p className="mt-1.5 text-xs text-slate-300">
-            Authorised Dealer <span className="mx-1 text-slate-500">•</span> Arena &amp; Nexa
+          <p className="mt-1.5 text-xs text-[#f2f0eb]/80">
+            Authorised Dealer <span className="mx-1 text-[#f2f0eb]/40">•</span> Arena &amp; Nexa
           </p>
 
           <a
             href={WEBSITE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl bg-white/5 border border-white/15 hover:border-purple-400/60 text-xs font-semibold text-slate-100 hover:text-white transition-colors"
+            className="mt-3 inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-[16px] bg-[#421d24] border border-[#f2f0eb]/25 hover:border-[#d4c7ff] hover:bg-[#f2f0eb]/10 text-xs font-medium text-[#f2f0eb] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4c7ff]"
           >
-            <Globe className="w-4 h-4 text-purple-400" aria-hidden="true" />
+            <Globe className="w-4 h-4 text-[#d4c7ff]" aria-hidden="true" />
             <span>Visit Website</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#f2f0eb]/70" aria-hidden="true" />
           </a>
         </div>
       </div>

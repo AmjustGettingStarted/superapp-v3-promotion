@@ -7,7 +7,7 @@ import {
   AnimatePresence,
   type MotionValue,
 } from 'motion/react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Power } from 'lucide-react';
 import { PhoneFrame } from './PhoneFrame';
 import { TopBar } from './TopBar';
 import { content } from '@/lib/siteConfig';
@@ -17,28 +17,148 @@ const MIN_INDEX = 0; // img1.png
 const DEFAULT_CENTER_INDEX = 2; // img3.png (center of 5-phone fan)
 const MAX_INDEX = 4; // img5.png
 
-function HeroAppleIcon({ className = 'w-4 h-4' }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.84c.67-.82 1.13-1.96.99-3.12-1.01.05-2.24.69-2.94 1.51-.62.72-1.16 1.88-1.02 3 .01 0 .07.01.12.01 1.05 0 2.18-.58 2.85-1.4z" />
-    </svg>
-  );
-}
-
-function HeroPlayIcon({ className = 'w-3.5 h-3.5' }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M3.61 1.814 13.793 12 3.61 22.186A2.25 2.25 0 0 1 3 20.625V3.375c0-.621.252-1.217.61-1.561Zm1.34-.234 12.23 6.945L14.5 11.2 4.95 1.58Zm12.93 7.342 3.12 1.773c1.08.613 1.08 1.809 0 2.422l-3.12 1.773-2.67-2.694 2.67-3.274ZM4.95 22.42 14.5 12.8l2.68 2.675-12.23 6.945Z" />
-    </svg>
-  );
-}
-
 interface HeroTransitionStageProps {
   stageProgress: MotionValue<number>;
   activePage: number;
   isAnimating: boolean;
   prefersReducedMotion: boolean;
+  onStartFeatures?: () => void;
   registerResetToHome?: (fn: () => void) => void;
+}
+
+function getFanTransform(offset: number): string {
+  if (offset === 0) return 'perspective(1100px) rotateY(0deg) scale(1) translateY(-8px)';
+  if (offset === -1) return 'perspective(1100px) rotateY(10deg) scale(0.9) translateY(0px)';
+  if (offset === 1) return 'perspective(1100px) rotateY(-10deg) scale(0.9) translateY(0px)';
+  if (offset <= -2) return 'perspective(1100px) rotateY(16deg) scale(0.8) translateY(6px)';
+  return 'perspective(1100px) rotateY(-16deg) scale(0.8) translateY(6px)';
+}
+
+function StaticHeroCards({ className = '' }: { className?: string }) {
+  const cards = content.hero.staticCards;
+  return (
+    <div aria-hidden="true" className={`pointer-events-none select-none ${className}`}>
+      <div className="absolute left-0 top-2 sm:top-4 z-30 bg-[#ffffff]/92 border border-[#e3e3e2] rounded-[16px] px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 max-w-[126px] sm:max-w-[168px]">
+        <span className="w-2 h-2 rounded-full bg-[#421d24] shrink-0" />
+        <span className="text-[11px] sm:text-xs font-medium text-[#292827] leading-tight">
+          {cards[0]}
+        </span>
+      </div>
+
+      <div className="absolute right-0 top-[44%] -translate-y-1/2 z-30 bg-[#ffffff]/92 border border-[#e3e3e2] rounded-[16px] px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 max-w-[122px] sm:max-w-[164px]">
+        <span className="w-2 h-2 rounded-full bg-[#714cb6] shrink-0" />
+        <span className="text-[11px] sm:text-xs font-medium text-[#292827] leading-tight">
+          {cards[1]}
+        </span>
+      </div>
+
+      <div className="absolute left-0 bottom-2 sm:bottom-5 z-30 bg-[#f2f0eb]/92 border border-[#e3e3e2] rounded-[16px] px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 max-w-[120px] sm:max-w-[160px]">
+        <span className="w-2 h-2 rounded-full bg-[#0c4243] shrink-0" />
+        <span className="text-[11px] sm:text-xs font-medium text-[#292827] leading-tight">
+          {cards[2]}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+interface PushToStartButtonProps {
+  onPress: () => void;
+  isBeamActive: boolean;
+  prefersReducedMotion: boolean;
+  tabIndex?: number;
+  buttonId?: string;
+}
+
+function PushToStartControl({
+  onPress,
+  isBeamActive,
+  prefersReducedMotion,
+  tabIndex = 0,
+  buttonId,
+}: PushToStartButtonProps) {
+  const [isPressed, setIsPressed] = useState(false);
+
+  const handleClick = () => {
+    setIsPressed(true);
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(10);
+    }
+    setTimeout(() => {
+      setIsPressed(false);
+      onPress();
+    }, prefersReducedMotion ? 0 : 110);
+  };
+
+  return (
+    <div className="flex flex-col items-center">
+      <div className="relative w-[132px] h-[132px] flex items-center justify-center">
+        {/* Tick ring + rotating beam SVG (solid colour only) */}
+        <svg
+          viewBox="0 0 132 132"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          aria-hidden="true"
+        >
+          <circle
+            cx="66"
+            cy="66"
+            r="60"
+            fill="none"
+            stroke="#8b6670"
+            strokeWidth="6"
+            strokeDasharray="1.4 4.88"
+          />
+          <circle
+            cx="66"
+            cy="66"
+            r="60"
+            fill="none"
+            stroke="#d4c7ff"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray="70 307"
+            className={
+              prefersReducedMotion
+                ? undefined
+                : isBeamActive
+                ? 'animate-beam'
+                : 'animate-beam animate-beam-paused'
+            }
+          />
+        </svg>
+
+        <button
+          id={buttonId}
+          data-hero-cta="true"
+          type="button"
+          onClick={handleClick}
+          tabIndex={tabIndex}
+          aria-label={content.hero.startAriaLabel}
+          className={`relative z-10 w-[104px] h-[104px] rounded-full bg-[#d4c7ff] hover:bg-[#e3daff] text-[#421d24] flex flex-col items-center justify-center gap-1 transition-transform duration-150 cursor-pointer pointer-events-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f2f0eb] focus-visible:ring-offset-2 focus-visible:ring-offset-[#421d24] ${
+            isPressed ? 'scale-92' : 'active:scale-95'
+          }`}
+        >
+          <Power className="w-6 h-6 stroke-[2]" aria-hidden="true" />
+          <span className="text-sm font-semibold tracking-tight leading-none">
+            {content.hero.startLabel}
+          </span>
+        </button>
+      </div>
+
+      <span className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[#f2f0eb]/75 select-none">
+        {content.hero.pushToStartLabel}
+      </span>
+
+      <button
+        type="button"
+        onClick={triggerDownloadPopover}
+        tabIndex={tabIndex}
+        className="inline-flex min-h-[44px] items-center px-3 text-sm font-medium text-[#d4c7ff] underline underline-offset-4 hover:text-[#ffffff] cursor-pointer pointer-events-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f2f0eb] rounded-lg"
+      >
+        {content.hero.downloadLinkLabel}
+      </button>
+    </div>
+  );
 }
 
 export function HeroTransitionStage({
@@ -46,10 +166,16 @@ export function HeroTransitionStage({
   activePage,
   isAnimating,
   prefersReducedMotion,
+  onStartFeatures,
   registerResetToHome,
 }: HeroTransitionStageProps) {
+  const heroSectionRef = useRef<HTMLElement>(null);
+  const heroPhoneAnchorRef = useRef<HTMLDivElement>(null);
   const centerSlotRef = useRef<HTMLDivElement>(null);
+  const mobileSnapRef = useRef<HTMLDivElement>(null);
+  const scrollRafRef = useRef<number | null>(null);
 
+  const [isHeroVisible, setIsHeroVisible] = useState(true);
   const activeView: 'hero' | 'features' = activePage === 0 ? 'hero' : 'features';
   const isFeaturesActive = activePage === 1 && !isAnimating;
   const [hasEnteredFeatures, setHasEnteredFeatures] = useState(activePage >= 1);
@@ -73,13 +199,31 @@ export function HeroTransitionStage({
     });
   }, [registerResetToHome]);
 
+  // Pause hero beam when hero is off-screen
+  useEffect(() => {
+    const el = heroSectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsHeroVisible(entries[0]?.isIntersecting ?? true);
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const [dimensions, setDimensions] = useState({
-    cardWidth: 196,
-    cardHeight: 442,
-    vw: 1200,
-    vh: 800,
+    cardWidth: 184,
+    cardHeight: 414,
+    vw: 390,
+    vh: 844,
   });
-  const [startDeltaY, setStartDeltaY] = useState(210);
+  const [heroTransform, setHeroTransform] = useState({
+    deltaX: 0,
+    deltaY: 40,
+    scale: 0.85,
+  });
 
   const updateMeasurements = useCallback(() => {
     if (typeof window === 'undefined') return;
@@ -90,7 +234,7 @@ export function HeroTransitionStage({
     let cardWidth: number;
 
     if (vw < 768) {
-      cardHeight = Math.min(460, Math.max(260, Math.round(vh * 0.48)));
+      cardHeight = Math.min(430, Math.max(240, Math.round(vh * 0.45)));
       cardWidth = Math.round(cardHeight * (928 / 2092));
       const maxMobileWidth = Math.round(vw * 0.54);
       if (cardWidth > maxMobileWidth) {
@@ -98,11 +242,10 @@ export function HeroTransitionStage({
         cardHeight = Math.round(cardWidth * (2092 / 928));
       }
     } else {
-      // Fit all 5 phones side-by-side inside max-w-6xl cleanly across md (768+) and lg+
-      const gapTotal = vw >= 1024 ? 96 : 64;
+      const gapTotal = vw >= 1024 ? 88 : 56;
       const maxRowWidth = Math.min(vw - 96, 1152) - gapTotal;
       const maxCardWidth = Math.floor(maxRowWidth / 5);
-      cardHeight = Math.min(460, Math.max(240, Math.round(vh * 0.5)));
+      cardHeight = Math.min(440, Math.max(230, Math.round(vh * 0.48)));
       cardWidth = Math.round(cardHeight * (928 / 2092));
       if (cardWidth > maxCardWidth) {
         cardWidth = maxCardWidth;
@@ -112,30 +255,25 @@ export function HeroTransitionStage({
 
     setDimensions({ cardWidth, cardHeight, vw, vh });
 
-    let targetCenterY: number;
-    if (vw < 768) {
-      // Keep compact ~32px gap below Hero trust line so phone sits cleanly above the fold
-      const maxHeroTop = vh - cardHeight - 24;
-      const desiredHeroTop = Math.min(maxHeroTop, 304);
-      targetCenterY = Math.max(desiredHeroTop, 276) + cardHeight / 2;
-    } else {
-      const targetBottom = vh - 24;
-      targetCenterY = targetBottom - cardHeight / 2;
-    }
-
-    let slotY = vh * 0.53;
-    if (centerSlotRef.current) {
-      const rect = centerSlotRef.current.getBoundingClientRect();
-      if (rect.height > 0) {
-        slotY = rect.top + rect.height / 2;
+    // Measure hero anchor vs features center slot dynamically
+    if (heroPhoneAnchorRef.current && centerSlotRef.current) {
+      const heroRect = heroPhoneAnchorRef.current.getBoundingClientRect();
+      const slotRect = centerSlotRef.current.getBoundingClientRect();
+      if (heroRect.height > 0 && slotRect.height > 0) {
+        const deltaX = Math.round(
+          heroRect.left + heroRect.width / 2 - (slotRect.left + slotRect.width / 2)
+        );
+        const deltaY = Math.round(
+          heroRect.top + heroRect.height / 2 - (slotRect.top + slotRect.height / 2)
+        );
+        const scale = Number(Math.max(0.5, Math.min(1.25, heroRect.height / slotRect.height)).toFixed(3));
+        setHeroTransform({ deltaX, deltaY, scale });
       }
     }
-
-    setStartDeltaY(Math.round(targetCenterY - slotY));
   }, []);
 
   useEffect(() => {
-    queueMicrotask(updateMeasurements);
+    const raf = requestAnimationFrame(updateMeasurements);
 
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     const handleResize = () => {
@@ -145,28 +283,30 @@ export function HeroTransitionStage({
 
     window.addEventListener('resize', handleResize);
     return () => {
+      cancelAnimationFrame(raf);
       window.removeEventListener('resize', handleResize);
       if (resizeTimer) clearTimeout(resizeTimer);
     };
   }, [updateMeasurements]);
 
-  // Clamp stageProgress to [0, 1] so Hero <-> Features retains its exact reference choreography
   const heroProgress = useTransform(stageProgress, (v) => Math.max(0, Math.min(1, v)));
 
-  const heroBgScale = useTransform(heroProgress, [0, 1], [1, 1.04]);
+  const heroBgScale = useTransform(heroProgress, [0, 1], [1, 1.03]);
   const heroBgOpacity = useTransform(heroProgress, [0, 0.7], [1, 0]);
 
-  const heroContentY = useTransform(heroProgress, [0, 0.55], [0, -28]);
+  const heroContentY = useTransform(heroProgress, [0, 0.55], [0, -24]);
   const heroContentOpacity = useTransform(heroProgress, [0, 0.45], [1, 0]);
   const heroPointerEvents = useTransform(heroProgress, (v) => (v > 0.1 ? 'none' : 'auto'));
 
-  const backdropScale = useTransform(heroProgress, [0, 1], [0.9, 1]);
-  const backdropY = useTransform(heroProgress, [0, 1], [startDeltaY * 0.25, 0]);
+  const backdropScale = useTransform(heroProgress, [0, 1], [0.92, 1]);
+  const backdropY = useTransform(heroProgress, [0, 1], [heroTransform.deltaY * 0.2, 0]);
   const backdropOpacity = useTransform(heroProgress, [0, 0.35], [0, 1]);
 
-  const phoneY = useTransform(heroProgress, [0, 1], [startDeltaY, 0]);
+  const phoneX = useTransform(heroProgress, [0, 1], [heroTransform.deltaX, 0]);
+  const phoneY = useTransform(heroProgress, [0, 1], [heroTransform.deltaY, 0]);
+  const phoneScale = useTransform(heroProgress, [0, 1], [heroTransform.scale, 1]);
 
-  const featuresHeaderY = useTransform(heroProgress, [0.25, 0.85], [20, 0]);
+  const featuresHeaderY = useTransform(heroProgress, [0.25, 0.85], [18, 0]);
   const featuresHeaderOpacity = useTransform(heroProgress, [0.25, 0.85], [0, 1]);
 
   const controlsY = useTransform(heroProgress, [0.35, 0.9], [16, 0]);
@@ -177,17 +317,70 @@ export function HeroTransitionStage({
 
   const canGoPrev = activeIndex > MIN_INDEX;
   const canGoNext = activeIndex < MAX_INDEX;
+  const isMdUp = dimensions.vw >= 768;
+
+  const scrollSnapToIndex = useCallback(
+    (targetIndex: number, smooth: boolean) => {
+      const container = mobileSnapRef.current;
+      if (!container) return;
+      const slideWidth = container.clientWidth;
+      if (slideWidth <= 0) return;
+      container.scrollTo({
+        left: targetIndex * slideWidth,
+        behavior: smooth && !prefersReducedMotion ? 'smooth' : 'auto',
+      });
+    },
+    [prefersReducedMotion]
+  );
+
+  // Sync mobile CSS scroll-snap container when entering Features
+  useEffect(() => {
+    if (!isMdUp && isFeaturesActive) {
+      const raf = requestAnimationFrame(() => {
+        scrollSnapToIndex(activeIndex, false);
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+  }, [isMdUp, isFeaturesActive, activeIndex, scrollSnapToIndex]);
+
+  const goToSlide = useCallback(
+    (targetIndex: number) => {
+      const bounded = Math.max(MIN_INDEX, Math.min(MAX_INDEX, targetIndex));
+      setActiveIndex(bounded);
+      if (!isMdUp) {
+        scrollSnapToIndex(bounded, true);
+      }
+    },
+    [isMdUp, scrollSnapToIndex]
+  );
 
   const goPrev = useCallback(() => {
-    setActiveIndex((prev) => Math.max(MIN_INDEX, prev - 1));
-  }, []);
+    goToSlide(activeIndex - 1);
+  }, [activeIndex, goToSlide]);
 
   const goNext = useCallback(() => {
-    setActiveIndex((prev) => Math.min(MAX_INDEX, prev + 1));
+    goToSlide(activeIndex + 1);
+  }, [activeIndex, goToSlide]);
+
+  const handleMobileSnapScroll = useCallback(() => {
+    const container = mobileSnapRef.current;
+    if (!container) return;
+    if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current);
+    scrollRafRef.current = requestAnimationFrame(() => {
+      const slideWidth = container.clientWidth;
+      if (slideWidth <= 0) return;
+      const nextIdx = Math.max(
+        MIN_INDEX,
+        Math.min(MAX_INDEX, Math.round(container.scrollLeft / slideWidth))
+      );
+      setActiveIndex((prev) => (prev !== nextIdx ? nextIdx : prev));
+    });
   }, []);
 
-  const goToSlide = useCallback((targetIndex: number) => {
-    setActiveIndex(Math.max(MIN_INDEX, Math.min(MAX_INDEX, targetIndex)));
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current);
+    };
   }, []);
 
   // Horizontal arrow keys (bounded 0..4)
@@ -201,92 +394,89 @@ export function HeroTransitionStage({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [goNext, goPrev, isFeaturesActive, prefersReducedMotion]);
 
-  // Horizontal wheel + touch swipe (bounded 0..4)
-  const carouselTouchXRef = useRef<number | null>(null);
-
+  // Desktop horizontal trackpad wheel (bounded 0..4)
   const handleCarouselWheel = (e: React.WheelEvent) => {
-    if (!isFeaturesActive && !prefersReducedMotion) return;
+    if (!isMdUp || (!isFeaturesActive && !prefersReducedMotion)) return;
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 25) {
       if (e.deltaX > 0) goNext();
       else goPrev();
     }
   };
 
-  const handleCarouselTouchStart = (e: React.TouchEvent) => {
-    if ((!isFeaturesActive && !prefersReducedMotion) || e.touches.length === 0) return;
-    carouselTouchXRef.current = e.touches[0].clientX;
-  };
-
-  const handleCarouselTouchEnd = (e: React.TouchEvent) => {
-    if (
-      (!isFeaturesActive && !prefersReducedMotion) ||
-      carouselTouchXRef.current === null ||
-      e.changedTouches.length === 0
-    ) {
-      return;
-    }
-    const deltaX = carouselTouchXRef.current - e.changedTouches[0].clientX;
-    carouselTouchXRef.current = null;
-    if (Math.abs(deltaX) > 40) {
-      if (deltaX > 0) goNext();
-      else goPrev();
-    }
-  };
-
   const activeItem = carouselItems[activeIndex] || carouselItems[DEFAULT_CENTER_INDEX];
-  const isMdUp = dimensions.vw >= 768;
   const isHeroFeaturesAnimating = isAnimating && activePage <= 1;
 
-  // Reduced-motion fallback: stacked Hero + 5-phone desktop fan / single mobile phone
+  // Reduced-motion fallback: stacked Wine Hero + Parchment Features (normal scroll)
   if (prefersReducedMotion) {
     return (
       <>
         <section
+          ref={heroSectionRef}
           id="hero"
-          className="relative w-full min-h-[100svh] pb-6 flex flex-col items-center justify-start md:justify-between bg-gradient-to-b from-[#f2ecfc] via-[#f5f3ff] to-[#f6f7fb]"
+          aria-label={content.hero.headline}
+          className="relative w-full min-h-[100svh] bg-[#421d24] text-[#f2f0eb] flex flex-col justify-between overflow-hidden"
         >
-          <div
+          <svg
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#f6f7fb] via-[#f6f7fb]/65 to-transparent"
-          />
-          <div className="w-full flex flex-col items-center">
-            <TopBar />
+            className="pointer-events-none absolute inset-0 h-full w-full"
+          >
+            <defs>
+              <pattern id="rm-hero-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1" fill="#f2f0eb" fillOpacity="0.1" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#rm-hero-dots)" />
+          </svg>
 
-            <div className="max-w-2xl mx-auto px-5 sm:px-6 pt-3 sm:pt-6 text-center flex flex-col items-center">
-              <h1 className="text-[28px] sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.1] max-w-xl">
+          <TopBar />
+
+          <div className="relative z-10 w-full max-w-[1200px] mx-auto px-5 sm:px-8 pt-4 pb-6 flex-1 grid grid-cols-1 md:grid-cols-12 items-center gap-6">
+            <div className="md:col-span-6 flex flex-col items-start text-left">
+              <h1 className="text-[36px] sm:text-[46px] lg:text-[58px] font-[460] text-[#f2f0eb] tracking-[-0.028em] leading-[1.0] max-w-lg">
                 {content.hero.headline}
               </h1>
-              <p className="mt-2.5 text-sm sm:text-base text-slate-600 max-w-md font-medium leading-snug">
+              <p className="mt-3 text-base text-[#f2f0eb]/85 max-w-md leading-[1.45]">
                 {content.hero.supportingLine}
               </p>
-              <div className="mt-4 flex flex-col items-center">
-                <button
-                  id="hero-get-app-cta"
-                  type="button"
-                  onClick={triggerDownloadPopover}
-                  className="inline-flex items-center justify-center gap-2.5 px-6 min-h-[44px] text-sm font-bold text-white bg-purple-700 hover:bg-purple-800 rounded-full shadow-md shadow-purple-900/15 cursor-pointer"
-                >
-                  <span className="inline-flex items-center gap-1.5 text-purple-100">
-                    <HeroAppleIcon className="w-4 h-4 -mt-0.5" />
-                    <HeroPlayIcon className="w-3.5 h-3.5" />
-                  </span>
-                  <span>{content.hero.ctaLabel}</span>
-                </button>
-                <p className="mt-3 text-xs text-slate-500 font-medium">
-                  {content.hero.trustCopy}
-                </p>
+
+              <div className="mt-6 hidden md:block">
+                <PushToStartControl
+                  buttonId="hero-get-app-cta-desktop"
+                  onPress={() =>
+                    document.getElementById('features')?.scrollIntoView({ behavior: 'auto' })
+                  }
+                  isBeamActive={false}
+                  prefersReducedMotion
+                />
               </div>
             </div>
-          </div>
 
-          <div className="mt-8 w-full flex justify-center mx-auto">
-            <div className="w-[186px] sm:w-[215px]">
-              <PhoneFrame
-                screenImage="/assets/screens/img3.png"
-                alt={content.hero.headline}
-                priority
-                isCenter
-                className="w-full"
+            <div className="md:col-span-6 relative flex items-center justify-center py-2">
+              <div className="relative w-full max-w-[340px] sm:max-w-[380px] h-[250px] sm:h-[320px] md:h-[400px] flex items-end justify-center">
+                <div
+                  aria-hidden="true"
+                  className="w-[210px] sm:w-[250px] md:w-[300px] h-[92%] rounded-t-full bg-[#d4c7ff]"
+                />
+                <div className="absolute bottom-0 h-[94%] aspect-[928/2092]">
+                  <PhoneFrame
+                    screenImage="/assets/screens/img3.png"
+                    alt={content.hero.headline}
+                    priority
+                    className="h-full w-full"
+                  />
+                </div>
+                <StaticHeroCards className="absolute inset-0" />
+              </div>
+            </div>
+
+            <div className="md:hidden flex justify-center pb-2">
+              <PushToStartControl
+                buttonId="hero-get-app-cta-mobile"
+                onPress={() =>
+                  document.getElementById('features')?.scrollIntoView({ behavior: 'auto' })
+                }
+                isBeamActive={false}
+                prefersReducedMotion
               />
             </div>
           </div>
@@ -294,91 +484,122 @@ export function HeroTransitionStage({
 
         <section
           id="features"
-          className="relative w-full min-h-[100svh] py-8 sm:py-12 bg-[#f6f7fb] flex flex-col justify-between px-4 sm:px-6"
+          className="relative w-full min-h-[100svh] py-10 sm:py-14 bg-[#f2f0eb] text-[#292827] flex flex-col justify-between"
         >
-          <div className="max-w-2xl mx-auto text-center">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-purple-700">
+          <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-8 text-left">
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#421d24]">
               {content.features.eyebrow}
             </span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight mt-0.5">
+            <h2 className="mt-1 text-[28px] sm:text-[36px] lg:text-[42px] font-[460] text-[#292827] tracking-[-0.022em] leading-[1.08]">
               {content.features.heading}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-md mx-auto">
+            <p className="mt-1.5 text-base text-[#666666] max-w-lg">
               {content.features.subheading}
             </p>
           </div>
 
-          <div
-            onWheel={handleCarouselWheel}
-            onTouchStart={handleCarouselTouchStart}
-            onTouchEnd={handleCarouselTouchEnd}
-            className="relative w-full my-6 flex items-center justify-center gap-3"
-          >
-            <button
-              type="button"
-              onClick={goPrev}
-              disabled={!canGoPrev}
-              aria-label="Previous benefit"
-              className={`w-11 h-11 flex items-center justify-center rounded-full bg-white border border-slate-200 shadow-sm text-slate-800 shrink-0 ${
-                canGoPrev ? 'cursor-pointer' : 'opacity-40 pointer-events-none'
-              }`}
-            >
-              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-            </button>
-
-            <div className="max-w-6xl mx-auto flex items-center justify-center gap-4 lg:gap-6">
-              {carouselItems.map((item, idx) => {
-                const dist = Math.abs(idx - activeIndex);
-                const isActive = dist === 0;
-                const stateClasses = isActive
-                  ? 'scale-100 opacity-100 z-20 drop-shadow-2xl -translate-y-2'
-                  : dist === 1
-                  ? 'hidden md:block scale-90 opacity-90 z-10 cursor-pointer hover:opacity-100'
-                  : 'hidden md:block scale-80 opacity-75 z-0 cursor-pointer hover:opacity-95';
-
-                return (
-                  <button
-                    key={`rm-fan-${item.id}`}
-                    type="button"
-                    onClick={() => goToSlide(idx)}
-                    aria-label={`${idx + 1} of ${totalItems}: ${item.title}`}
-                    style={{ width: dimensions.cardWidth }}
-                    className={`shrink-0 ${stateClasses}`}
+          <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-8 my-6">
+            {/* Mobile: native CSS scroll-snap */}
+            <div className="md:hidden relative">
+              <div
+                ref={mobileSnapRef}
+                onScroll={handleMobileSnapScroll}
+                className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
+                style={{ scrollSnapType: 'x mandatory' }}
+              >
+                {carouselItems.map((item) => (
+                  <div
+                    key={`rm-snap-${item.id}`}
+                    className="w-full shrink-0 snap-center flex justify-center py-2"
                   >
-                    <PhoneFrame screenImage={item.screenImage} alt={item.title} isCenter={isActive} />
-                  </button>
-                );
-              })}
+                    <div style={{ width: dimensions.cardWidth, height: dimensions.cardHeight }}>
+                      <PhoneFrame screenImage={item.screenImage} alt={item.title} className="h-full w-full" />
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={goNext}
-              disabled={!canGoNext}
-              aria-label="Next benefit"
-              className={`w-11 h-11 flex items-center justify-center rounded-full bg-white border border-slate-200 shadow-sm text-slate-800 shrink-0 ${
-                canGoNext ? 'cursor-pointer' : 'opacity-40 pointer-events-none'
-              }`}
-            >
-              <ChevronRight className="w-5 h-5" aria-hidden="true" />
-            </button>
+            {/* Desktop: 5-phone static 3D perspective fan */}
+            <div className="hidden md:flex items-center justify-center gap-3 lg:gap-5">
+              <button
+                type="button"
+                onClick={goPrev}
+                disabled={!canGoPrev}
+                aria-label="Previous feature"
+                className={`w-11 h-11 flex items-center justify-center rounded-full bg-[#ffffff] border border-[#e3e3e2] text-[#292827] shrink-0 ${
+                  canGoPrev ? 'cursor-pointer hover:bg-[#d4c7ff]' : 'opacity-35 pointer-events-none'
+                }`}
+              >
+                <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+              </button>
+
+              <div className="flex items-center justify-center gap-4 lg:gap-6">
+                {carouselItems.map((item, idx) => {
+                  const offset = idx - activeIndex;
+                  const isActive = offset === 0;
+                  return (
+                    <button
+                      key={`rm-fan-${item.id}`}
+                      type="button"
+                      onClick={() => goToSlide(idx)}
+                      aria-label={`${idx + 1} of ${totalItems}: ${item.title}`}
+                      style={{
+                        width: dimensions.cardWidth,
+                        height: dimensions.cardHeight,
+                        transform: getFanTransform(offset),
+                        opacity: isActive ? 1 : Math.abs(offset) === 1 ? 0.9 : 0.75,
+                        zIndex: isActive ? 20 : Math.abs(offset) === 1 ? 10 : 0,
+                      }}
+                      className="shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24] rounded-2xl"
+                    >
+                      <PhoneFrame screenImage={item.screenImage} alt={item.title} className="h-full w-full" />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={goNext}
+                disabled={!canGoNext}
+                aria-label="Next feature"
+                className={`w-11 h-11 flex items-center justify-center rounded-full bg-[#ffffff] border border-[#e3e3e2] text-[#292827] shrink-0 ${
+                  canGoNext ? 'cursor-pointer hover:bg-[#d4c7ff]' : 'opacity-35 pointer-events-none'
+                }`}
+              >
+                <ChevronRight className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
-          <div className="text-center max-w-xl mx-auto">
-            <h3 className="text-sm sm:text-base font-bold text-slate-900">{activeItem.title}</h3>
-            <p className="text-xs sm:text-sm text-slate-600 mt-0.5">{activeItem.description}</p>
-            <div className="flex items-center justify-center mt-2">
+          <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-8 flex flex-col items-start md:items-center">
+            <div className="w-full max-w-md bg-[#ffffff] border border-[#e3e3e2] rounded-[16px] p-4 text-left">
+              <div className="flex flex-wrap items-center gap-2">
+                {activeItem.badge && (
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#d4c7ff] text-[#421d24]">
+                    {activeItem.badge}
+                  </span>
+                )}
+                <h3 className="text-base font-semibold text-[#292827] leading-tight">
+                  {activeItem.title}
+                </h3>
+              </div>
+              <p className="mt-1 text-sm text-[#666666] leading-snug">{activeItem.description}</p>
+            </div>
+
+            <div className="flex items-center justify-center self-center mt-2">
               {carouselItems.map((item, i) => (
                 <button
                   key={`rm-dot-${item.id}`}
                   type="button"
                   onClick={() => goToSlide(i)}
-                  aria-label={`Go to benefit ${i + 1} of ${totalItems}`}
-                  className="min-h-[44px] px-1.5 flex items-center justify-center cursor-pointer"
+                  aria-label={`Go to feature ${i + 1} of ${totalItems}`}
+                  className="min-h-[44px] min-w-[28px] px-1.5 flex items-center justify-center cursor-pointer"
                 >
                   <span
-                    className={`block h-1.5 sm:h-2 rounded-full ${
-                      i === activeIndex ? 'w-5 sm:w-6 bg-purple-700' : 'w-1.5 sm:w-2 bg-slate-300'
+                    className={`block h-2 rounded-full ${
+                      i === activeIndex ? 'w-6 bg-[#421d24]' : 'w-2 bg-[#292827]/25'
                     }`}
                   />
                 </button>
@@ -392,30 +613,31 @@ export function HeroTransitionStage({
 
   return (
     <section
+      ref={heroSectionRef}
       id="hero"
-      className="relative w-full h-[100svh] min-h-[100svh] overflow-hidden bg-[#f6f7fb] select-none"
+      className="relative w-full h-[100svh] min-h-[100svh] overflow-hidden bg-[#421d24] select-none"
       aria-label={content.hero.headline}
     >
-      {/* Layer 1: Lightweight Hero Background blending smoothly into #f6f7fb */}
+      {/* Layer 1: Flat Wine Hero Surface + Fine SVG Dot Grid */}
       <motion.div
         style={{
           scale: heroBgScale,
           opacity: heroBgOpacity,
           willChange: isHeroFeaturesAnimating ? 'transform, opacity' : 'auto',
         }}
-        className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden bg-gradient-to-b from-[#f2ecfc] via-[#f5f3ff] to-[#f6f7fb]"
+        className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden bg-[#421d24]"
       >
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-[70%] bg-[radial-gradient(ellipse_at_50%_72%,rgba(126,34,206,0.10),transparent_65%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#f6f7fb] via-[#f6f7fb]/70 to-transparent"
-        />
+        <svg aria-hidden="true" className="h-full w-full">
+          <defs>
+            <pattern id="hero-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill="#f2f0eb" fillOpacity="0.1" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#hero-dot-grid)" />
+        </svg>
       </motion.div>
 
-      {/* Layer 2: Non-Sticky Hero Header + Hero Content */}
+      {/* Layer 2: Non-Sticky Hero Header + Hero Copy + Lilac Arch + Cards + Push-to-Start */}
       <motion.div
         style={{
           opacity: heroContentOpacity,
@@ -425,41 +647,73 @@ export function HeroTransitionStage({
         }}
         aria-hidden={activeView !== 'hero'}
         inert={activeView !== 'hero' ? true : undefined}
-        className="absolute inset-x-0 top-0 z-20 w-full flex flex-col items-center"
+        className="absolute inset-0 z-20 w-full h-full flex flex-col justify-between"
       >
         <TopBar />
 
-        <div className="w-full max-w-2xl mx-auto px-5 sm:px-6 pt-2 sm:pt-4 text-center flex flex-col items-center">
-          <h1 className="text-[28px] sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.1] max-w-xl">
-            {content.hero.headline}
-          </h1>
-
-          <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-slate-600 max-w-md font-medium leading-snug">
-            {content.hero.supportingLine}
-          </p>
-
-          <div className="mt-4 flex flex-col items-center">
-            <button
-              id="hero-get-app-cta"
-              type="button"
-              onClick={triggerDownloadPopover}
-              className="inline-flex items-center justify-center gap-2.5 px-6 min-h-[44px] text-sm font-bold text-white bg-purple-700 hover:bg-purple-800 rounded-full shadow-md shadow-purple-900/15 active:scale-[0.98] transition-transform duration-150 cursor-pointer pointer-events-auto"
-            >
-              <span className="inline-flex items-center gap-1.5 text-purple-100">
-                <HeroAppleIcon className="w-4 h-4 -mt-0.5" />
-                <HeroPlayIcon className="w-3.5 h-3.5" />
-              </span>
-              <span>{content.hero.ctaLabel}</span>
-            </button>
-
-            <p className="mt-3 text-xs text-slate-500 font-medium">
-              {content.hero.trustCopy}
+        <div className="w-full max-w-[1200px] mx-auto px-3 sm:px-8 pt-2 pb-4 sm:pb-6 flex-1 min-h-0 flex flex-col md:grid md:grid-cols-12 md:items-center md:gap-6 lg:gap-8">
+          {/* Copy + Desktop Push-to-Start */}
+          <div className="md:col-span-5 lg:col-span-6 px-2 sm:px-0 flex flex-col items-start text-left shrink-0">
+            <h1 className="text-[34px] sm:text-[42px] lg:text-[58px] font-[460] text-[#f2f0eb] tracking-[-0.028em] leading-[1.0] max-w-lg">
+              {content.hero.headline}
+            </h1>
+            <p className="mt-2 sm:mt-3 text-[15px] sm:text-base text-[#f2f0eb]/85 max-w-md leading-[1.4]">
+              {content.hero.supportingLine}
             </p>
+
+            {/* Desktop Thumb Action (hidden on mobile; mobile puts it at the bottom thumb zone) */}
+            <div className="hidden md:flex mt-6">
+              <PushToStartControl
+                buttonId="hero-get-app-cta-desktop"
+                onPress={() => onStartFeatures?.()}
+                isBeamActive={isHeroVisible && activeView === 'hero'}
+                prefersReducedMotion={prefersReducedMotion}
+                tabIndex={activeView === 'hero' ? 0 : -1}
+              />
+            </div>
+          </div>
+
+          {/* Middle Arch + Phone Anchor + 3 Static Flat Cards */}
+          <div className="md:col-span-7 lg:col-span-6 relative flex-1 min-h-0 w-full flex items-center justify-center my-2 md:my-0 md:h-[420px] lg:h-[480px]">
+            <div className="relative w-full max-w-[374px] sm:max-w-[420px] md:max-w-[460px] lg:max-w-[500px] h-full max-h-[290px] md:max-h-[440px] flex items-end justify-center">
+              {/* Architectural hairline offset rectangle (desktop rich flat detail) */}
+              <div
+                aria-hidden="true"
+                className="hidden md:block absolute left-1/2 -translate-x-1/2 top-4 w-[240px] lg:w-[290px] h-[340px] lg:h-[395px] rounded-[16px] border border-[#f2f0eb]/18"
+              />
+
+              {/* Solid Lilac Arch behind phone */}
+              <div
+                aria-hidden="true"
+                className="w-[176px] sm:w-[210px] md:w-[240px] lg:w-[286px] h-[94%] rounded-t-full bg-[#d4c7ff]"
+              />
+
+              {/* Invisible exact anchor that aligns Layer 4 center phone inside the arch */}
+              <div
+                ref={heroPhoneAnchorRef}
+                aria-hidden="true"
+                className="absolute bottom-0 h-[88%] md:h-[86%] aspect-[928/2092] pointer-events-none opacity-0"
+              />
+
+              {/* Three static flat cards */}
+              <StaticHeroCards className="absolute inset-0" />
+            </div>
+          </div>
+
+          {/* Mobile Thumb Zone */}
+          <div className="md:hidden shrink-0 flex justify-center pt-1 pb-1">
+            <PushToStartControl
+              buttonId="hero-get-app-cta-mobile"
+              onPress={() => onStartFeatures?.()}
+              isBeamActive={isHeroVisible && activeView === 'hero'}
+              prefersReducedMotion={prefersReducedMotion}
+              tabIndex={activeView === 'hero' ? 0 : -1}
+            />
           </div>
         </div>
       </motion.div>
 
-      {/* Layer 3: Expanding Features Surface (transform + opacity only) */}
+      {/* Layer 3: Expanding Parchment Features Surface (transform + opacity only) */}
       <motion.div
         style={{
           scale: backdropScale,
@@ -467,50 +721,48 @@ export function HeroTransitionStage({
           opacity: backdropOpacity,
           willChange: isHeroFeaturesAnimating ? 'transform, opacity' : 'auto',
         }}
-        className="absolute inset-0 bg-[#f6f7fb] pointer-events-none z-10 origin-center"
+        className="absolute inset-0 bg-[#f2f0eb] pointer-events-none z-10 origin-center"
       />
 
-      {/* Layer 4: 5-Phone Desktop Fan / Active Mobile Phone */}
+      {/* Layer 4: Continuous Phone Glide -> 5-Card Features Showcase */}
       <div
         id="features"
         aria-hidden={activeView !== 'features'}
         inert={activeView !== 'features' ? true : undefined}
-        className="relative z-30 w-full h-full flex flex-col justify-between pt-6 sm:pt-10 pb-3 sm:pb-4 px-3 sm:px-6 pointer-events-none"
+        className="relative z-30 w-full h-full flex flex-col justify-between pt-5 sm:pt-8 pb-7 sm:pb-5 pointer-events-none"
       >
-        {/* Top: Section Heading */}
+        {/* Top: Left-aligned Section Heading */}
         <motion.div
           style={{
             opacity: featuresHeaderOpacity,
             y: featuresHeaderY,
             willChange: isHeroFeaturesAnimating ? 'transform, opacity' : 'auto',
           }}
-          className="w-full max-w-2xl mx-auto text-center select-none shrink-0 flex flex-col justify-center px-3"
+          className="w-full max-w-[1200px] mx-auto px-5 sm:px-8 text-left select-none shrink-0"
         >
-          <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-purple-700">
+          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#421d24]">
             {content.features.eyebrow}
           </span>
-          <h2 className="text-xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight mt-0.5 leading-tight">
+          <h2 className="mt-0.5 text-[28px] sm:text-[36px] lg:text-[42px] font-[460] text-[#292827] tracking-[-0.022em] leading-[1.06]">
             {content.features.heading}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mt-0.5 sm:mt-1 max-w-md mx-auto leading-snug">
+          <p className="mt-1 text-sm sm:text-base text-[#666666] max-w-lg leading-snug">
             {content.features.subheading}
           </p>
         </motion.div>
 
-        {/* Middle: 5-Phone Desktop Showcase Fan / Single Active Mobile Phone */}
+        {/* Middle: Mobile CSS Scroll-Snap / Desktop 5-Phone 3D Perspective Fan */}
         <div
           onWheel={handleCarouselWheel}
-          onTouchStart={handleCarouselTouchStart}
-          onTouchEnd={handleCarouselTouchEnd}
           role="region"
           aria-roledescription="carousel"
-          aria-label={`${content.hero.headline} benefits`}
+          aria-label={`${content.hero.headline} features`}
           className="relative w-full flex-1 min-h-0 flex items-center justify-center overflow-visible pointer-events-auto"
         >
           {/* Left & Right Bounded Arrow Controls */}
           <motion.div
             style={{ opacity: arrowsOpacity }}
-            className={`absolute inset-x-1 sm:inset-x-4 lg:inset-x-8 top-1/2 -translate-y-1/2 flex justify-between pointer-events-none z-40 ${
+            className={`absolute inset-x-2 sm:inset-x-4 lg:inset-x-8 top-1/2 -translate-y-1/2 flex justify-between pointer-events-none z-40 ${
               isFeaturesActive ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
@@ -518,30 +770,30 @@ export function HeroTransitionStage({
               type="button"
               onClick={goPrev}
               disabled={!canGoPrev}
-              aria-label="Previous benefit"
+              aria-label="Previous feature"
               tabIndex={isFeaturesActive && canGoPrev ? 0 : -1}
-              className={`w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-white/95 border border-slate-200/90 shadow-md transition-all duration-150 text-slate-800 ${
+              className={`w-11 h-11 flex items-center justify-center rounded-full bg-[#ffffff] border border-[#e3e3e2] text-[#292827] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24] ${
                 canGoPrev
-                  ? 'pointer-events-auto hover:shadow-lg hover:bg-purple-50 hover:border-purple-300 hover:text-purple-700 active:scale-95 cursor-pointer'
-                  : 'opacity-40 pointer-events-none'
+                  ? 'pointer-events-auto hover:bg-[#d4c7ff] hover:border-[#421d24]/30 active:scale-95 cursor-pointer'
+                  : 'opacity-35 pointer-events-none'
               }`}
             >
-              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
+              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
             </button>
 
             <button
               type="button"
               onClick={goNext}
               disabled={!canGoNext}
-              aria-label="Next benefit"
+              aria-label="Next feature"
               tabIndex={isFeaturesActive && canGoNext ? 0 : -1}
-              className={`w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-white/95 border border-slate-200/90 shadow-md transition-all duration-150 text-slate-800 ${
+              className={`w-11 h-11 flex items-center justify-center rounded-full bg-[#ffffff] border border-[#e3e3e2] text-[#292827] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24] ${
                 canGoNext
-                  ? 'pointer-events-auto hover:shadow-lg hover:bg-purple-50 hover:border-purple-300 hover:text-purple-700 active:scale-95 cursor-pointer'
-                  : 'opacity-40 pointer-events-none'
+                  ? 'pointer-events-auto hover:bg-[#d4c7ff] hover:border-[#421d24]/30 active:scale-95 cursor-pointer'
+                  : 'opacity-35 pointer-events-none'
               }`}
             >
-              <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
+              <ChevronRight className="w-5 h-5" aria-hidden="true" />
             </button>
           </motion.div>
 
@@ -555,57 +807,83 @@ export function HeroTransitionStage({
             className="absolute pointer-events-none opacity-0 -z-50"
           />
 
-          {/* Mobile (< md): Only the active phone is shown, strictly centered */}
+          {/* Mobile (< md): gliding hero phone -> native CSS scroll-snap single-phone swipe */}
           {!isMdUp ? (
-            <motion.div
-              style={{
-                y: phoneY,
-                willChange: isHeroFeaturesAnimating ? 'transform' : 'auto',
-              }}
-              className="relative w-full flex justify-center mx-auto"
-            >
-              <AnimatePresence mode="wait" initial={false}>
+            <>
+              {(activeView === 'hero' || isAnimating) && (
                 <motion.div
-                  key={`mobile-phone-${activeView === 'hero' ? DEFAULT_CENTER_INDEX : activeIndex}`}
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                   style={{
-                    width: dimensions.cardWidth,
-                    height: dimensions.cardHeight,
+                    x: phoneX,
+                    y: phoneY,
+                    scale: phoneScale,
+                    willChange: isHeroFeaturesAnimating ? 'transform' : 'auto',
                   }}
-                  className="shrink-0 mx-auto"
+                  className="relative w-full flex justify-center mx-auto pointer-events-none"
                 >
-                  <PhoneFrame
-                    screenImage={
-                      activeView === 'hero'
-                        ? carouselItems[DEFAULT_CENTER_INDEX].screenImage
-                        : activeItem.screenImage
-                    }
-                    alt={activeView === 'hero' ? content.hero.headline : activeItem.title}
-                    priority={activeView === 'hero'}
-                    isCenter
-                    className="h-full w-full"
-                  />
+                  <div
+                    style={{
+                      width: dimensions.cardWidth,
+                      height: dimensions.cardHeight,
+                    }}
+                    className="shrink-0 mx-auto"
+                  >
+                    <PhoneFrame
+                      screenImage={carouselItems[DEFAULT_CENTER_INDEX].screenImage}
+                      alt={content.hero.headline}
+                      priority
+                      className="h-full w-full"
+                    />
+                  </div>
                 </motion.div>
-              </AnimatePresence>
-            </motion.div>
+              )}
+
+              {activeView === 'features' && !isAnimating && (
+                <div
+                  ref={mobileSnapRef}
+                  onScroll={handleMobileSnapScroll}
+                  className="w-full h-full flex items-center overflow-x-auto snap-x snap-mandatory no-scrollbar"
+                  style={{ scrollSnapType: 'x mandatory' }}
+                >
+                  {carouselItems.map((item, idx) => (
+                    <div
+                      key={`mobile-snap-${item.id}`}
+                      className="w-full shrink-0 snap-center flex justify-center items-center"
+                    >
+                      <div
+                        style={{
+                          width: dimensions.cardWidth,
+                          height: dimensions.cardHeight,
+                        }}
+                        className="shrink-0"
+                      >
+                        <PhoneFrame
+                          screenImage={item.screenImage}
+                          alt={`${idx + 1} of ${totalItems}: ${item.title}`}
+                          className="h-full w-full"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
           ) : (
-            /* Desktop / Tablet (md+): Symmetric 5-phone showcase fan in exact order img1..img5 */
+            /* Desktop / Tablet (md+): 5-phone static 3D perspective fan */
             <motion.div
               style={{
+                x: phoneX,
                 y: phoneY,
+                scale: phoneScale,
                 willChange: isHeroFeaturesAnimating ? 'transform' : 'auto',
               }}
-              className="w-full max-w-6xl mx-auto flex items-center justify-center gap-4 lg:gap-6"
+              className="w-full max-w-[1200px] mx-auto px-6 flex items-center justify-center gap-3 lg:gap-5"
             >
               {carouselItems.map((item, idx) => {
                 const isHomeHeroSlot = idx === DEFAULT_CENTER_INDEX;
-                const dist = Math.abs(idx - activeIndex);
+                const offset = idx - activeIndex;
+                const dist = Math.abs(offset);
                 const isActive = dist === 0;
 
-                // In Hero view, only img3 is visible (gliding into center); outer phones fade in smoothly on Features
                 const targetOpacity =
                   activeView === 'hero'
                     ? isHomeHeroSlot
@@ -614,56 +892,47 @@ export function HeroTransitionStage({
                     : isActive
                     ? 1
                     : dist === 1
-                    ? 0.9
-                    : 0.75;
+                    ? 0.92
+                    : 0.78;
 
-                const targetScale =
+                const targetTransform =
                   activeView === 'hero'
                     ? isHomeHeroSlot
-                      ? 1
-                      : 0.78
-                    : isActive
-                    ? 1
-                    : dist === 1
-                    ? 0.9
-                    : 0.8;
-
-                const targetY = activeView === 'features' && isActive ? -8 : 0;
+                      ? 'perspective(1100px) rotateY(0deg) scale(1) translateY(0px)'
+                      : 'perspective(1100px) rotateY(0deg) scale(0.78) translateY(0px)'
+                    : getFanTransform(offset);
 
                 return (
-                  <motion.button
+                  <button
                     key={`desktop-fan-${item.id}`}
                     type="button"
                     onClick={() => isFeaturesActive && goToSlide(idx)}
                     tabIndex={isFeaturesActive ? 0 : -1}
                     aria-label={`${idx + 1} of ${totalItems}: ${item.title}`}
                     aria-pressed={isFeaturesActive ? isActive : undefined}
-                    initial={false}
-                    animate={{
-                      opacity: targetOpacity,
-                      scale: targetScale,
-                      y: targetY,
-                    }}
-                    transition={
-                      isFeaturesActive
-                        ? { duration: 0.3, ease: [0.22, 1, 0.36, 1] }
-                        : { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
-                    }
                     style={{
                       width: dimensions.cardWidth,
                       height: dimensions.cardHeight,
-                      willChange: isHeroFeaturesAnimating ? 'transform, opacity' : 'auto',
+                      opacity: targetOpacity,
+                      transform: targetTransform,
+                      transition: 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease',
+                      zIndex:
+                        activeView === 'hero'
+                          ? isHomeHeroSlot
+                            ? 20
+                            : 0
+                          : isActive
+                          ? 20
+                          : dist === 1
+                          ? 10
+                          : 0,
                     }}
-                    className={`relative shrink-0 transition-shadow duration-300 ${
+                    className={`relative shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24] rounded-2xl ${
                       activeView === 'hero'
-                        ? isHomeHeroSlot
-                          ? 'z-20 pointer-events-none'
-                          : 'z-0 pointer-events-none'
+                        ? 'pointer-events-none'
                         : isActive
-                        ? 'z-20 drop-shadow-2xl cursor-default'
-                        : dist === 1
-                        ? 'z-10 cursor-pointer hover:opacity-100'
-                        : 'z-0 cursor-pointer hover:opacity-95'
+                        ? 'cursor-default'
+                        : 'cursor-pointer hover:opacity-100'
                     }`}
                   >
                     <PhoneFrame
@@ -674,17 +943,16 @@ export function HeroTransitionStage({
                       }
                       alt={item.title}
                       priority={isHomeHeroSlot && activeView === 'hero'}
-                      isCenter={isActive}
                       className="h-full w-full"
                     />
-                  </motion.button>
+                  </button>
                 );
               })}
             </motion.div>
           )}
         </div>
 
-        {/* Bottom: Benefit Caption & All 5 Pagination Dots */}
+        {/* Bottom: Flat White Caption Card (hairline border, no shadow) + 5 Pagination Dots */}
         <motion.div
           style={{
             opacity: controlsOpacity,
@@ -692,9 +960,9 @@ export function HeroTransitionStage({
             pointerEvents: controlsPointerEvents as unknown as React.CSSProperties['pointerEvents'],
             willChange: isHeroFeaturesAnimating ? 'transform, opacity' : 'auto',
           }}
-          className="w-full shrink-0 flex flex-col items-center select-none justify-center"
+          className="w-full max-w-[1200px] mx-auto px-5 sm:px-8 shrink-0 flex flex-col items-start md:items-center select-none"
         >
-          <div className="min-h-[48px] flex flex-col items-center justify-center text-center px-4 max-w-xl mx-auto">
+          <div className="w-full max-w-md bg-[#ffffff] border border-[#e3e3e2] rounded-[16px] px-4 py-3 text-left min-h-[76px] flex flex-col justify-center">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`caption-${activeIndex}`}
@@ -702,40 +970,39 @@ export function HeroTransitionStage({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.16 }}
-                className="flex flex-col items-center"
               >
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
-                  <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-tight">
-                    {activeItem.title}
-                  </h3>
+                <div className="flex flex-wrap items-center gap-2">
                   {activeItem.badge && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#d4c7ff] text-[#421d24]">
                       {activeItem.badge}
                     </span>
                   )}
+                  <h3 className="text-sm sm:text-base font-semibold text-[#292827] leading-tight">
+                    {activeItem.title}
+                  </h3>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-600 mt-0.5 line-clamp-1 max-w-md">
+                <p className="mt-1 text-xs sm:text-sm text-[#666666] leading-snug line-clamp-2">
                   {activeItem.description}
                 </p>
               </motion.div>
             </AnimatePresence>
           </div>
 
-          <div className="flex items-center justify-center">
+          <div className="flex items-center justify-center self-center mt-1">
             {carouselItems.map((item, i) => (
               <button
                 key={`dot-${item.id}`}
                 type="button"
                 onClick={() => isFeaturesActive && goToSlide(i)}
-                aria-label={`Go to benefit ${i + 1} of ${totalItems}`}
+                aria-label={`Go to feature ${i + 1} of ${totalItems}`}
                 tabIndex={isFeaturesActive ? 0 : -1}
-                className="min-h-[44px] px-1.5 flex items-center justify-center cursor-pointer"
+                className="min-h-[44px] min-w-[28px] px-1.5 flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24] rounded-full"
               >
                 <span
-                  className={`block h-1.5 sm:h-2 rounded-full transition-all duration-200 ${
+                  className={`block h-2 rounded-full transition-all duration-200 ${
                     i === activeIndex
-                      ? 'w-5 sm:w-6 bg-purple-700'
-                      : 'w-1.5 sm:w-2 bg-slate-300 hover:bg-slate-400'
+                      ? 'w-6 bg-[#421d24]'
+                      : 'w-2 bg-[#292827]/25 hover:bg-[#292827]/45'
                   }`}
                 />
               </button>

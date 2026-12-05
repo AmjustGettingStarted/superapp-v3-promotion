@@ -6,7 +6,6 @@ interface PhoneFrameProps {
   screenImage?: string;
   alt?: string;
   priority?: boolean;
-  isCenter?: boolean;
 }
 
 export function PhoneFrame({
@@ -14,20 +13,15 @@ export function PhoneFrame({
   screenImage = '/assets/screens/img3.png',
   alt = 'Kalyani Motors App Screen',
   priority = false,
-  isCenter = true,
 }: PhoneFrameProps) {
   return (
-    <div
-      className={`relative select-none aspect-[928/2092] ${
-        isCenter ? 'drop-shadow-[0_14px_28px_rgba(15,23,42,0.2)]' : ''
-      } ${className}`}
-    >
+    <div className={`relative select-none aspect-[928/2092] ${className}`}>
       <Image
         src={screenImage}
         alt={alt}
         fill
         quality={80}
-        sizes="(max-width: 640px) 58vw, (max-width: 1024px) 280px, 320px"
+        sizes="(max-width: 640px) 58vw, (max-width: 1024px) 240px, 280px"
         priority={priority}
         loading={priority ? 'eager' : 'lazy'}
         className="object-contain"

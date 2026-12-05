@@ -33,6 +33,15 @@ export const content = {
     supportingLine:
       'Arena, Nexa & TrueValue in one app — book test drives, schedule car service, and manage ownership in seconds.',
     ctaLabel: 'Get App',
+    startLabel: 'Start',
+    startAriaLabel: 'Start: see what you get',
+    pushToStartLabel: 'Push to start',
+    downloadLinkLabel: 'Download app',
+    staticCards: [
+      'Test drive booked',
+      'Service due in 12 days',
+      'Invoice ready',
+    ] as const,
     trustCopy: 'Free on iOS & Android  •  20+ Years of Kalyani Motors Trust',
   },
   features: {
@@ -115,6 +124,14 @@ export const content = {
     tagline: 'Arena, Nexa & TrueValue in one app. Simplifying every mile with Kalyani Motors.',
     copyright: '© 2026 Kalyani Motors Pvt. Ltd. All rights reserved.',
     dealerTag: 'Maruti Suzuki authorised dealer • Arena & Nexa',
+  },
+  invoicePopup: {
+    verifiedChip: 'Payment verified',
+    headline: 'Keep your invoice in the Super App',
+    urgencyLine: 'Invoice ready — this WhatsApp link expires in 7 days.',
+    vaultPitch:
+      'Store all receipts, payment and service history in a permanent vault, with 1-tap invoice sharing.',
+    closeAndDownloadLabel: 'Close & download invoice',
   },
 };
 

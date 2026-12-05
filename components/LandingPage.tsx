@@ -13,14 +13,14 @@ interface LandingPageProps {
 
 export function LandingPage({ verifiedInvoiceUrl, customerName }: LandingPageProps) {
   const downloadFinale = (
-    <div id="download-section" className="min-h-[100svh] flex flex-col justify-between bg-[#0f172a]">
+    <div id="download-section" className="flex flex-col justify-between bg-[#d4c7ff]">
       <DownloadSection />
       <Footer downloadUrl={verifiedInvoiceUrl} />
     </div>
   );
 
   return (
-    <div className="flex-1 w-full flex flex-col bg-[#f6f7fb]">
+    <div className="flex-1 w-full flex flex-col bg-[#f2f0eb]">
       {verifiedInvoiceUrl && (
         <InvoicePopup
           invoiceUrl={verifiedInvoiceUrl}
@@ -28,7 +28,7 @@ export function LandingPage({ verifiedInvoiceUrl, customerName }: LandingPagePro
         />
       )}
 
-      <main className="flex-1 w-full flex flex-col bg-[#f6f7fb]">
+      <main className="flex-1 w-full flex flex-col bg-[#f2f0eb]">
         <PinnedStage
           whyDownloadSlot={<WhyDownloadSection />}
           downloadSlot={downloadFinale}

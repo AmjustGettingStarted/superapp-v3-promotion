@@ -34,20 +34,49 @@ function detectHoverCapable(): boolean {
   return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 }
 
+function AppleIcon({ className = 'w-5 h-5' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.84c.67-.82 1.13-1.96.99-3.12-1.01.05-2.24.69-2.94 1.51-.62.72-1.16 1.88-1.02 3 .01 0 .07.01.12.01 1.05 0 2.18-.58 2.85-1.4z" />
+    </svg>
+  );
+}
+
+function PlayIcon({ className = 'w-5 h-5' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M3.609 1.814L13.793 12 3.61 22.186A2.25 2.25 0 0 1 3 20.625V3.375c0-.621.252-1.217.609-1.561z"
+        fill="#00D2FF"
+      />
+      <path
+        d="M17.18 8.613L13.793 12l3.387 3.387 3.83-2.176c1.08-.613 1.08-1.809 0-2.422l-3.83-2.176z"
+        fill="#FFC107"
+      />
+      <path
+        d="M13.793 12L3.609 1.814c.34-.34.82-.53 1.341-.234l12.23 6.945L13.793 12z"
+        fill="#00E676"
+      />
+      <path
+        d="M13.793 12l3.387 3.475-12.23 6.945c-.521.296-1.001.106-1.341-.234L13.793 12z"
+        fill="#FF3D57"
+      />
+    </svg>
+  );
+}
+
 export function FloatingDownload() {
   const prefersReducedMotion = useReducedMotion();
   const [isHoverCapable, setIsHoverCapable] = useState<boolean>(detectHoverCapable);
   const [mobileOS] = useState<MobileOS>(detectMobileOS);
-  const [isDarkPage, setIsDarkPage] = useState<boolean>(
-    () => (typeof window !== 'undefined' ? Boolean(window.__kalyaniLastStage?.isDarkPage) : false)
+  const [isBottomVisible, setIsBottomVisible] = useState<boolean>(false);
+  const [isHeroStageActive, setIsHeroStageActive] = useState<boolean>(
+    () => (typeof window !== 'undefined' ? (window.__kalyaniLastStage?.activePage ?? 0) === 0 : true)
   );
-  const [isPastHero, setIsPastHero] = useState<boolean>(
-    () => (typeof window !== 'undefined' ? (window.__kalyaniLastStage?.activePage ?? 0) >= 1 : false)
-  );
+  const [isHeroCtaIntersecting, setIsHeroCtaIntersecting] = useState<boolean>(true);
 
   // Desktop card state
   const [isDesktopOpen, setIsDesktopOpen] = useState(false);
-  const [showInitialQrHint, setShowInitialQrHint] = useState(false);
   const desktopContainerRef = useRef<HTMLDivElement>(null);
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -57,7 +86,7 @@ export function FloatingDownload() {
   const sheetContainerRef = useRef<HTMLDivElement>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
 
-  // Listen for media query changes (e.g., tablet keyboard/mouse attach or DevTools toggle)
+  // Listen for media query changes
   useEffect(() => {
     const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
     const onChange = (e: MediaQueryListEvent) => setIsHoverCapable(e.matches);
@@ -74,65 +103,76 @@ export function FloatingDownload() {
     }
   }, []);
 
-  // Track stage changes & Hero CTA visibility so mobile "Get App" stays hidden until scrolled past Hero
+  // Track Hero CTA visibility & bottom download/footer visibility via IntersectionObserver
   useEffect(() => {
     const handleStageChange = (e: Event) => {
       const detail = (e as CustomEvent<StageChangeDetail>).detail;
       if (typeof detail?.activePage === 'number') {
-        setIsPastHero(detail.activePage >= 1);
-      }
-      if (typeof detail?.isDarkPage === 'boolean') {
-        setIsDarkPage(detail.isDarkPage);
-        if (detail.isDarkPage) {
-          setIsDesktopOpen(false);
-        }
+        setIsHeroStageActive(detail.activePage === 0);
       }
     };
     window.addEventListener(STAGE_CHANGE_EVENT, handleStageChange);
 
     let heroObserver: IntersectionObserver | null = null;
-    let darkObserver: IntersectionObserver | null = null;
+    let bottomObserver: IntersectionObserver | null = null;
 
     if (typeof IntersectionObserver !== 'undefined') {
-      const heroCtaEl = document.getElementById('hero-get-app-cta');
-      if (heroCtaEl && prefersReducedMotion) {
+      const heroCtaNodes = Array.from(document.querySelectorAll<HTMLElement>('[data-hero-cta="true"]'));
+      if (heroCtaNodes.length > 0) {
+        const visibleSet = new Set<Element>();
         heroObserver = new IntersectionObserver(
           (entries) => {
-            const inView = entries[0]?.isIntersecting ?? true;
-            setIsPastHero(!inView);
+            entries.forEach((entry) => {
+              const rect = entry.boundingClientRect;
+              const isRendered = rect.width > 0 && rect.height > 0;
+              if (entry.isIntersecting && isRendered) {
+                visibleSet.add(entry.target);
+              } else {
+                visibleSet.delete(entry.target);
+              }
+            });
+            setIsHeroCtaIntersecting(visibleSet.size > 0);
           },
-          { threshold: 0.1 }
+          { threshold: 0.05 }
         );
-        heroObserver.observe(heroCtaEl);
+        heroCtaNodes.forEach((node) => heroObserver?.observe(node));
       }
 
-      if (prefersReducedMotion) {
-        const darkEl =
-          document.getElementById('download-section') || document.getElementById('store-download');
-        if (darkEl) {
-          darkObserver = new IntersectionObserver(
-            (entries) => {
-              const visible = entries[0]?.isIntersecting ?? false;
-              setIsDarkPage(visible);
-              if (visible) {
-                setIsDesktopOpen(false);
+      const storeEl = document.getElementById('store-download');
+      const footerEl = document.getElementById('site-footer');
+      const bottomTargets = [storeEl, footerEl].filter((n): n is HTMLElement => Boolean(n));
+
+      if (bottomTargets.length > 0) {
+        const bottomSet = new Set<Element>();
+        bottomObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                bottomSet.add(entry.target);
+              } else {
+                bottomSet.delete(entry.target);
               }
-            },
-            { threshold: 0.1 }
-          );
-          darkObserver.observe(darkEl);
-        }
+            });
+            const visible = bottomSet.size > 0;
+            setIsBottomVisible(visible);
+            if (visible) {
+              setIsDesktopOpen(false);
+            }
+          },
+          { threshold: 0.05 }
+        );
+        bottomTargets.forEach((node) => bottomObserver?.observe(node));
       }
     }
 
     return () => {
       window.removeEventListener(STAGE_CHANGE_EVENT, handleStageChange);
       heroObserver?.disconnect();
-      darkObserver?.disconnect();
+      bottomObserver?.disconnect();
     };
-  }, [prefersReducedMotion]);
+  }, []);
 
-  // Listen to shared trigger from Hero "Get App" CTA
+  // Listen to shared trigger from Hero "Download app" link
   useEffect(() => {
     if (window.__kalyaniPendingDownloadOpen) {
       window.__kalyaniPendingDownloadOpen = false;
@@ -178,7 +218,7 @@ export function FloatingDownload() {
     });
   }, []);
 
-  // Mobile sheet: Esc + focus sheet container (not inner buttons) on open
+  // Mobile sheet: Esc + focus container
   useEffect(() => {
     if (!isSheetOpen) return;
 
@@ -203,27 +243,11 @@ export function FloatingDownload() {
     };
   }, []);
 
-  // Show "Scan QR" pill after 0.8s delay, keep for 3.5s, then fade/slide out
-  useEffect(() => {
-    if (!isHoverCapable) return;
-    const showTimer = setTimeout(() => {
-      setShowInitialQrHint(true);
-    }, 800);
-    const hideTimer = setTimeout(() => {
-      setShowInitialQrHint(false);
-    }, 4300);
-    return () => {
-      clearTimeout(showTimer);
-      clearTimeout(hideTimer);
-    };
-  }, [isHoverCapable]);
-
   const handleDesktopMouseEnter = () => {
     if (hoverTimerRef.current) {
       clearTimeout(hoverTimerRef.current);
       hoverTimerRef.current = null;
     }
-    setShowInitialQrHint(false);
     setIsDesktopOpen(true);
   };
 
@@ -239,63 +263,67 @@ export function FloatingDownload() {
     }
   };
 
+  // Hidden while hero CTA is visible (hero stage active & intersecting), or at bottom download/footer
+  const isHeroCtaBlocking = isHeroStageActive && isHeroCtaIntersecting;
+  const showFloatingTrigger = !isHeroCtaBlocking && !isBottomVisible;
+
   const stores =
     mobileOS === 'android'
       ? [
           {
-            id: 'play',
-            label: 'Get it on Google Play',
-            badgeSrc: '/assets/play-store-badge.svg',
+            id: 'play' as const,
+            eyebrow: 'GET IT ON',
+            name: 'Google Play',
+            ariaLabel: 'Get it on Google Play',
             href: PLAY_STORE_URL,
-            highlighted: true,
-            hint: 'Recommended for Android',
+            isPrimary: true,
           },
           {
-            id: 'appstore',
-            label: 'Download on the App Store',
-            badgeSrc: '/assets/app-store-badge.svg',
+            id: 'appstore' as const,
+            eyebrow: 'DOWNLOAD ON THE',
+            name: 'App Store',
+            ariaLabel: 'Download on the App Store',
             href: APP_STORE_URL,
-            highlighted: false,
-            hint: null,
+            isPrimary: false,
           },
         ]
       : [
           {
-            id: 'appstore',
-            label: 'Download on the App Store',
-            badgeSrc: '/assets/app-store-badge.svg',
+            id: 'appstore' as const,
+            eyebrow: 'DOWNLOAD ON THE',
+            name: 'App Store',
+            ariaLabel: 'Download on the App Store',
             href: APP_STORE_URL,
-            highlighted: mobileOS === 'ios',
-            hint: mobileOS === 'ios' ? 'Recommended for iPhone' : null,
+            isPrimary: true,
           },
           {
-            id: 'play',
-            label: 'Get it on Google Play',
-            badgeSrc: '/assets/play-store-badge.svg',
+            id: 'play' as const,
+            eyebrow: 'GET IT ON',
+            name: 'Google Play',
+            ariaLabel: 'Get it on Google Play',
             href: PLAY_STORE_URL,
-            highlighted: false,
-            hint: null,
+            isPrimary: false,
           },
         ];
 
   if (isHoverCapable) {
-    const isHiddenOnDownloadSection = isDarkPage;
+    const isContainerVisible = showFloatingTrigger || isDesktopOpen;
 
     return (
       <div
         ref={desktopContainerRef}
         onMouseEnter={handleDesktopMouseEnter}
         onMouseLeave={handleDesktopMouseLeave}
-        onFocus={() => !isHiddenOnDownloadSection && setIsDesktopOpen(true)}
+        onFocus={() => showFloatingTrigger && setIsDesktopOpen(true)}
         onBlur={handleDesktopBlur}
-        aria-hidden={isHiddenOnDownloadSection}
-        inert={isHiddenOnDownloadSection ? true : undefined}
+        aria-hidden={!isContainerVisible}
+        inert={!isContainerVisible ? true : undefined}
         className={`fixed bottom-6 right-6 z-50 flex flex-col items-end transition-[opacity,transform] ${
           prefersReducedMotion ? 'duration-0' : 'duration-200'
         } ${
-          isHiddenOnDownloadSection
-            ? 'opacity-0 translate-y-4 pointer-events-none'
-            : 'opacity-100 translate-y-0 pointer-events-auto'
+          isContainerVisible
+            ? 'opacity-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 translate-y-4 pointer-events-none'
         }`}
       >
         <AnimatePresence>
@@ -304,23 +332,23 @@ export function FloatingDownload() {
               id="desktop-download-card"
               role="region"
               aria-label={`Download ${APP_NAME}`}
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.94 }}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.94 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="mb-3 w-64 origin-bottom-right rounded-2xl bg-white border border-slate-200/90 shadow-[0_16px_40px_rgba(15,23,42,0.16)] p-4 flex flex-col items-center text-center"
+              className="mb-3 w-64 origin-bottom-right rounded-[16px] bg-[#ffffff]/95 md:backdrop-blur-[12px] border border-[#e3e3e2] p-4 flex flex-col items-center text-center"
             >
-              <div className="relative w-28 h-28 rounded-xl bg-slate-50 border border-slate-100 p-1.5">
+              <div className="relative w-28 h-28 rounded-[12px] bg-[#ffffff] border border-[#e3e3e2] p-2">
                 <Image
                   src={QR_IMAGE_SRC}
                   alt={`QR code to download ${APP_NAME}`}
                   fill
                   loading="lazy"
-                  className="object-contain p-1"
+                  className="object-contain p-1.5"
                   sizes="112px"
                 />
               </div>
-              <p className="mt-2.5 text-xs font-bold text-slate-900">
+              <p className="mt-2.5 text-xs font-semibold text-[#292827]">
                 {content.downloadBlock.qrLabel}
               </p>
 
@@ -330,95 +358,62 @@ export function FloatingDownload() {
                   target={APP_STORE_URL === '#' ? undefined : '_blank'}
                   rel={APP_STORE_URL === '#' ? undefined : 'noopener noreferrer'}
                   aria-label="Download on the App Store"
-                  className="relative h-11 w-full hover:opacity-90 active:scale-[0.98] transition-transform rounded-lg overflow-hidden"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] w-full rounded-full bg-[#421d24] hover:bg-[#2d1217] text-[#ffffff] text-xs font-medium px-4 transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24]"
                 >
-                  <Image
-                    src="/assets/app-store-badge.svg"
-                    alt="Download on the App Store"
-                    fill
-                    className="object-contain"
-                    sizes="192px"
-                  />
+                  <AppleIcon className="w-4 h-4 shrink-0" />
+                  <span>App Store</span>
                 </a>
                 <a
                   href={PLAY_STORE_URL}
                   target={PLAY_STORE_URL === '#' ? undefined : '_blank'}
                   rel={PLAY_STORE_URL === '#' ? undefined : 'noopener noreferrer'}
                   aria-label="Get it on Google Play"
-                  className="relative h-11 w-full hover:opacity-90 active:scale-[0.98] transition-transform rounded-lg overflow-hidden"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] w-full rounded-full bg-[#f2f0eb] hover:bg-[#d4c7ff] border border-[#e3e3e2] text-[#292827] text-xs font-medium px-4 transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24]"
                 >
-                  <Image
-                    src="/assets/play-store-badge.svg"
-                    alt="Get it on Google Play"
-                    fill
-                    className="object-contain"
-                    sizes="192px"
-                  />
+                  <PlayIcon className="w-4 h-4 shrink-0" />
+                  <span>Google Play</span>
                 </a>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        <div className="group flex items-center">
-          {/* Temporary initial reveal (0.8s delay -> 3.5s) + desktop hover reveal */}
-          <span
-            aria-hidden="true"
-            className={`mr-3 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-[#11131F] text-white border border-white/15 shadow-lg pointer-events-none select-none transition-[opacity,transform] duration-300 ${
-              showInitialQrHint
-                ? 'opacity-100 translate-x-0'
-                : 'opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0'
-            }`}
-          >
-            Scan QR
-          </span>
-
-          {/* Continuous float + purple pulse ring running unconditionally */}
-          <div
-            className="relative w-16 h-16 rounded-full"
-            style={{ animation: 'qrFloat 2.4s ease-in-out infinite' }}
-          >
+        {showFloatingTrigger && (
+          <div className="group flex items-center">
             <span
               aria-hidden="true"
-              className="absolute inset-0 rounded-full pointer-events-none"
-              style={{
-                backgroundColor: '#7C3AED',
-                animation: 'qrRipple 2.4s cubic-bezier(0, 0, 0.2, 1) infinite',
-              }}
-            />
+              className="mr-3 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-[#292827] text-[#f2f0eb] border border-[#f2f0eb]/15 pointer-events-none select-none opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-[opacity,transform] duration-200"
+            >
+              Scan QR
+            </span>
 
             <button
               type="button"
-              onClick={() => {
-                setShowInitialQrHint(false);
-                setIsDesktopOpen((prev) => !prev);
-              }}
-              tabIndex={isHiddenOnDownloadSection ? -1 : 0}
-              aria-label={`Download ${APP_NAME}`}
+              onClick={() => setIsDesktopOpen((prev) => !prev)}
+              tabIndex={showFloatingTrigger ? 0 : -1}
+              aria-label={`Scan QR to download ${APP_NAME}`}
               aria-expanded={isDesktopOpen}
               aria-controls="desktop-download-card"
-              className="relative w-16 h-16 rounded-full bg-slate-900 hover:bg-purple-700 text-white shadow-xl shadow-slate-950/30 ring-1 ring-white/15 flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+              className="w-14 h-14 rounded-full bg-[#421d24] hover:bg-[#2d1217] text-[#ffffff] border border-[#f2f0eb]/25 flex items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4c7ff] focus-visible:ring-offset-2"
             >
-              <QrCode className="w-7 h-7" aria-hidden="true" />
+              <QrCode className="w-6 h-6" aria-hidden="true" />
             </button>
           </div>
-        </div>
+        )}
       </div>
     );
   }
 
-  const showMobileFloater = isPastHero && !isDarkPage;
-
   return (
     <>
-      {/* Mobile Floating "Get App" Pill (visible only after Hero and before bottom Download/Footer) */}
+      {/* Mobile Floating "Get App" Pill (hidden on Hero and at bottom Download/Footer) */}
       <div
-        aria-hidden={!showMobileFloater}
-        inert={!showMobileFloater ? true : undefined}
+        aria-hidden={!showFloatingTrigger}
+        inert={!showFloatingTrigger ? true : undefined}
         className={`fixed bottom-4 right-4 z-50 transition-[opacity,transform] ${
           prefersReducedMotion ? 'duration-0' : 'duration-200'
         } ${
-          showMobileFloater
+          showFloatingTrigger
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-4 pointer-events-none'
         }`}
@@ -430,29 +425,29 @@ export function FloatingDownload() {
             lastFocusedRef.current = document.activeElement as HTMLElement | null;
             setIsSheetOpen(true);
           }}
-          tabIndex={showMobileFloater ? 0 : -1}
+          tabIndex={showFloatingTrigger ? 0 : -1}
           aria-label="Get App"
           aria-expanded={isSheetOpen}
           aria-controls="mobile-download-sheet"
-          className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-full bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow-lg shadow-purple-950/25 active:scale-95 transition-transform duration-150 cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-full bg-[#421d24] hover:bg-[#2d1217] text-[#ffffff] border border-[#f2f0eb]/25 text-sm font-medium active:scale-95 transition-transform duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4c7ff]"
         >
           <Smartphone className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Get App</span>
         </button>
       </div>
 
-      {/* Mobile Bottom Sheet */}
+      {/* Mobile Bottom Sheet (OS-matched store buttons only, no QR) */}
       <AnimatePresence>
         {isSheetOpen && (
           <div className="fixed inset-0 z-[90] flex items-end justify-center">
             <motion.div
               initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
+              exit={{ opacity: 0 }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
               onClick={closeSheet}
               aria-hidden="true"
-              className="fixed inset-0 bg-black/50"
+              className="fixed inset-0 bg-[#292827]/60"
             />
 
             <motion.div
@@ -464,32 +459,31 @@ export function FloatingDownload() {
               tabIndex={-1}
               initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: '100%' }}
               animate={{ opacity: 1, y: 0 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: '100%' }}
+              exit={{ opacity: 0, y: '100%' }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 w-full max-w-md rounded-t-3xl bg-white border-t border-slate-200 px-5 pt-4 pb-8 shadow-2xl focus:outline-none"
+              className="relative z-10 w-full max-w-md rounded-t-[20px] bg-[#f2f0eb] border-t border-[#e3e3e2] px-5 pt-4 pb-8 focus:outline-none"
             >
-              <div className="w-10 h-1 rounded-full bg-slate-200 mx-auto mb-3" aria-hidden="true" />
+              <div className="w-10 h-1 rounded-full bg-[#292827]/20 mx-auto mb-4" aria-hidden="true" />
 
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <h2 id="mobile-sheet-title" className="text-base font-black text-slate-900">
+              <div className="flex items-start justify-between gap-3">
+                <div className="text-left">
+                  <h2 id="mobile-sheet-title" className="text-base font-[540] text-[#292827]">
                     {APP_NAME}
                   </h2>
-                  <p className="text-xs text-slate-500">Choose your store to download</p>
+                  <p className="mt-0.5 text-sm text-[#666666]">Choose your store to download</p>
                 </div>
 
                 <button
                   type="button"
                   onClick={closeSheet}
                   aria-label="Close download sheet"
-                  className="w-11 h-11 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600/50 focus-visible:ring-offset-2"
+                  className="w-11 h-11 rounded-full bg-[#ffffff] hover:bg-[#d4c7ff] border border-[#e3e3e2] text-[#292827] flex items-center justify-center shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24]"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
 
-              {/* Clean centered 2-column store CTAs */}
-              <div className="mt-5 grid grid-cols-2 gap-3 w-full">
+              <div className="mt-5 flex flex-col gap-3 w-full">
                 {stores.map((store) => (
                   <a
                     key={store.id}
@@ -497,73 +491,37 @@ export function FloatingDownload() {
                     target={store.href === '#' ? undefined : '_blank'}
                     rel={store.href === '#' ? undefined : 'noopener noreferrer'}
                     onClick={closeSheet}
-                    aria-label={store.label}
-                    className="w-full flex items-center justify-center gap-2.5 px-3 py-3 min-h-[56px] rounded-2xl bg-slate-950 hover:bg-slate-900 text-white transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600/50 focus-visible:ring-offset-2"
+                    aria-label={store.ariaLabel}
+                    className={`w-full flex items-center justify-center gap-3 px-4 min-h-[52px] rounded-full transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24] ${
+                      store.isPrimary
+                        ? 'bg-[#421d24] text-[#ffffff]'
+                        : 'bg-[#ffffff] border border-[#e3e3e2] text-[#292827]'
+                    }`}
                   >
                     {store.id === 'appstore' ? (
-                      <svg
-                        className="w-6 h-6 text-white shrink-0"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        aria-hidden="true"
-                      >
-                        <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.84c.67-.82 1.13-1.96.99-3.12-1.01.05-2.24.69-2.94 1.51-.62.72-1.16 1.88-1.02 3 .01 0 .07.01.12.01 1.05 0 2.18-.58 2.85-1.4z" />
-                      </svg>
+                      <AppleIcon
+                        className={`w-5 h-5 shrink-0 ${
+                          store.isPrimary ? 'text-[#ffffff]' : 'text-[#292827]'
+                        }`}
+                      />
                     ) : (
-                      <svg
-                        className="w-6 h-6 shrink-0"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M3.609 1.814L13.793 12 3.61 22.186A2.25 2.25 0 0 1 3 20.625V3.375c0-.621.252-1.217.609-1.561z"
-                          fill="#00D2FF"
-                        />
-                        <path
-                          d="M17.18 8.613L13.793 12l3.387 3.387 3.83-2.176c1.08-.613 1.08-1.809 0-2.422l-3.83-2.176z"
-                          fill="#FFC107"
-                        />
-                        <path
-                          d="M13.793 12L3.609 1.814c.34-.34.82-.53 1.341-.234l12.23 6.945L13.793 12z"
-                          fill="#00E676"
-                        />
-                        <path
-                          d="M13.793 12l3.387 3.475-12.23 6.945c-.521.296-1.001.106-1.341-.234L13.793 12z"
-                          fill="#FF3D57"
-                        />
-                      </svg>
+                      <PlayIcon className="w-5 h-5 shrink-0" />
                     )}
 
                     <span className="flex flex-col text-left leading-tight">
-                      <span className="text-[10px] font-medium text-slate-300 leading-none">
-                        {store.id === 'appstore' ? 'Download on the' : 'GET IT ON'}
+                      <span
+                        className={`text-[10px] font-medium leading-none ${
+                          store.isPrimary ? 'text-[#f2f0eb]/75' : 'text-[#666666]'
+                        }`}
+                      >
+                        {store.eyebrow}
                       </span>
-                      <span className="text-sm font-bold text-white leading-tight mt-0.5">
-                        {store.id === 'appstore' ? 'App Store' : 'Google Play'}
+                      <span className="text-sm font-semibold leading-tight mt-0.5">
+                        {store.name}
                       </span>
                     </span>
                   </a>
                 ))}
-              </div>
-
-              {/* Divider + Centered QR Code Card */}
-              <div className="border-t border-slate-100 my-4" />
-
-              <div className="bg-slate-50 rounded-2xl p-4 flex flex-col items-center justify-center">
-                <div className="relative w-32 h-32 rounded-xl bg-white p-2 border border-slate-100 shadow-xs">
-                  <Image
-                    src={QR_IMAGE_SRC}
-                    alt={`QR code to download ${APP_NAME}`}
-                    fill
-                    loading="lazy"
-                    className="object-contain p-1.5"
-                    sizes="128px"
-                  />
-                </div>
-                <p className="text-xs text-slate-500 mt-2 font-medium">
-                  Scan with camera to download
-                </p>
               </div>
             </motion.div>
           </div>
