@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useSectionCrossfade } from '@/hooks/useSectionCrossfade';
 import { HeroTransitionStage } from './HeroTransitionStage';
 import type { DissolveOrigin } from './PixelDissolveOverlay';
@@ -17,7 +17,6 @@ interface PinnedStageProps {
 const TOTAL_STAGE_PAGES = 2; // 0: Hero, 1: Features (WhyDownload & Download flow normally below)
 
 export function PinnedStage({ whyDownloadSlot, downloadSlot }: PinnedStageProps) {
-  const resetCarouselToHomeRef = useRef<(() => void) | null>(null);
   const [dissolveOrigin, setDissolveOrigin] = useState<DissolveOrigin | null>(null);
   const isDissolving = Boolean(dissolveOrigin);
 
@@ -31,11 +30,6 @@ export function PinnedStage({ whyDownloadSlot, downloadSlot }: PinnedStageProps)
     totalPages: TOTAL_STAGE_PAGES,
     initialPage: 0,
     isBlocked: isDissolving,
-    onBeforeNavigate: (fromPage, toPage) => {
-      if (fromPage >= 1 && toPage === 0) {
-        resetCarouselToHomeRef.current?.();
-      }
-    },
     onProgressUpdate: (latest) => {
       broadcastStageChange({ activePage: Math.round(latest), isDarkPage: false });
     },
@@ -110,9 +104,6 @@ export function PinnedStage({ whyDownloadSlot, downloadSlot }: PinnedStageProps)
           activePage={0}
           isAnimating={false}
           prefersReducedMotion
-          registerResetToHome={(fn) => {
-            resetCarouselToHomeRef.current = fn;
-          }}
         />
         {whyDownloadSlot}
         {downloadSlot}
@@ -132,9 +123,6 @@ export function PinnedStage({ whyDownloadSlot, downloadSlot }: PinnedStageProps)
         onStartFeatures={handleStartFeatures}
         onDissolveOpaqueReady={handleDissolveOpaqueReady}
         onDissolveComplete={handleDissolveComplete}
-        registerResetToHome={(fn) => {
-          resetCarouselToHomeRef.current = fn;
-        }}
       />
       {whyDownloadSlot}
       {downloadSlot}

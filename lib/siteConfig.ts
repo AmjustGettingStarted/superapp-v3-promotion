@@ -1,14 +1,17 @@
-export interface CarouselItem {
+export type ChapterTheme = 'wine' | 'lilac' | 'white' | 'lagoon' | 'ink';
+
+export interface ChapterCardItem {
   id: number;
+  numeral: string;
   title: string;
   description: string;
-  screenImage: string;
-  badge?: string;
-  isHome?: boolean;
+  cardImage: string;
+  imageWidth: number;
+  imageHeight: number;
+  theme: ChapterTheme;
 }
 
 export interface WhyDownloadBenefit {
-  numeral: string;
   title: string;
   description: string;
 }
@@ -45,77 +48,98 @@ export const content = {
     trustCopy: 'Free on iOS & Android  •  20+ Years of Kalyani Motors Trust',
   },
   features: {
-    eyebrow: 'What You Get',
-    heading: 'Your Car Ownership, Simplified',
-    subheading: 'Swipe through what you can do from your phone in seconds.',
-    carouselItems: [
+    eyebrow: 'What you get',
+    heading: 'Your car ownership, simplified',
+    subheading: 'Five things you can sort from your phone in seconds.',
+    chapters: [
       {
         id: 1,
-        title: 'Trusted service across 70+ locations',
-        description: 'See why drivers choose Kalyani Motors for buying, service, and support.',
-        screenImage: '/assets/screens/img1.png',
-        badge: 'Why Choose Us',
+        numeral: '01',
+        title: 'Service you can reach across 70+ hubs',
+        description: 'Back every trip with 20+ years of Maruti Suzuki support.',
+        cardImage: '/assets/screens/card-1.webp',
+        imageWidth: 420,
+        imageHeight: 947,
+        theme: 'wine',
       },
       {
         id: 2,
-        title: 'Save your favourite cars & services',
-        description: 'Keep shortlisted Maruti models and service slots in one wishlist.',
-        screenImage: '/assets/screens/img2.png',
-        badge: 'Wishlist',
+        numeral: '02',
+        title: 'Shortlist cars & slots in one tap',
+        description: 'Save favourite models and preferred service times together.',
+        cardImage: '/assets/screens/card-2.webp',
+        imageWidth: 420,
+        imageHeight: 947,
+        theme: 'lilac',
       },
       {
-        id: 3, // Default center Home screen (Arena / e-Vitara)
-        title: 'Everything for your car in one place',
-        description: 'Explore Arena, Nexa, TrueValue, service, and insurance from one home screen.',
-        screenImage: '/assets/screens/img3.png',
-        badge: 'Home',
-        isHome: true,
+        id: 3,
+        numeral: '03',
+        title: 'One calm home for everything you drive',
+        description: 'Switch cleanly between Arena, Nexa, TrueValue & service.',
+        cardImage: '/assets/screens/card-3.webp',
+        imageWidth: 420,
+        imageHeight: 873,
+        theme: 'white',
       },
       {
         id: 4,
-        title: 'Compare two cars side by side',
-        description: 'Check specs, mileage, and features head to head before you pick.',
-        screenImage: '/assets/screens/img4.png',
-        badge: 'Compare',
+        numeral: '04',
+        title: 'Pick your next car with zero guesswork',
+        description: 'Compare mileage, features and prices head to head.',
+        cardImage: '/assets/screens/card-4.webp',
+        imageWidth: 420,
+        imageHeight: 929,
+        theme: 'lagoon',
       },
       {
         id: 5,
-        title: 'Browse by body type & Nexa lineup',
-        description: 'Explore Hatchbacks, MUVs, Sedans, and Nexa flagships including e-Vitara.',
-        screenImage: '/assets/screens/img5.png',
-        badge: 'Nexa Lineup',
+        numeral: '05',
+        title: 'Browse every body type & Nexa flagship',
+        description: 'Explore Hatchbacks, MUVs, Sedans and the new e-Vitara.',
+        cardImage: '/assets/screens/card-5.webp',
+        imageWidth: 420,
+        imageHeight: 929,
+        theme: 'ink',
       },
-    ] as CarouselItem[],
+    ] as ChapterCardItem[],
   },
   whyDownload: {
     eyebrow: 'Why download',
-    heading: 'One calm home for everything you drive.',
+    heading: 'Skip the calls. Keep your car sorted.',
     screenImage: '/assets/screens/with-podium-mockup2.png',
-    benefits: [
+    withoutLabel: 'Without the app',
+    withoutItems: [
+      'Calling the dealer for updates',
+      'Filling the same forms again',
+      'Hunting for paper invoices',
+    ] as const,
+    withLabel: 'With the app',
+    withItems: [
       {
-        numeral: '01',
         title: 'Single login across dealerships',
         description: 'One account for Arena, Nexa and TrueValue — no repeated forms.',
       },
       {
-        numeral: '02',
         title: 'Real-time updates, zero follow-up calls',
-        description: 'Track bookings, service progress and reminders directly on your phone.',
+        description: 'Track bookings, service progress and reminders on your phone.',
       },
       {
-        numeral: '03',
         title: 'Digital glovebox always with you',
-        description: 'Keep RC details, insurance, invoices and service history ready anytime.',
+        description: 'Keep RC details, insurance, invoices and service history ready.',
       },
     ] as WhyDownloadBenefit[],
-    howItWorksLabel: 'How it works',
-    howItWorksSteps: ['Download', 'Sign in', 'Book / Explore'],
+    howItWorksLine: 'Download → Sign in → Book or explore',
   },
   downloadBlock: {
-    heading: 'Download the Kalyani Motors Super App',
+    eyebrow: 'Get the app',
+    heading: 'Your pass to the Kalyani Super App',
+    validLabel: 'Valid on iPhone and Android',
+    ticketHeading: 'Install in under a minute',
     closer:
       'Your one app for Arena, Nexa and TrueValue — explore cars, book services, get offers, and manage your ownership with ease.',
-    compatibilityLabel: 'Works on iPhone & Android',
+    stepChips: ['1 Download', '2 Sign in', '3 Book'] as const,
+    compatibilityLabel: 'Works on iPhone and Android',
     qrLabel: 'Scan to download',
     qrHint: 'Get the app instantly on your phone.',
     screenImage: '/assets/screens/store-mock.png',
@@ -145,5 +169,5 @@ export const siteConfig = {
   PLAY_STORE_URL,
   QR_IMAGE_SRC,
   WEBSITE_URL,
-  carouselItems: content.features.carouselItems,
+  chapters: content.features.chapters,
 };

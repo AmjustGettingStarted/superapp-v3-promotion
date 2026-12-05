@@ -54,7 +54,7 @@ export function StoreCtaPills() {
     ariaLabel: `Download ${APP_NAME} on the App Store`,
     eyebrow: 'DOWNLOAD ON THE',
     title: 'App Store',
-    icon: <AppleStoreIcon className="w-5 h-5 text-[#ffffff] shrink-0" />,
+    icon: <AppleStoreIcon className="w-5 h-5 text-[#f2f0eb] shrink-0" />,
   };
 
   const playPill = {
@@ -69,7 +69,7 @@ export function StoreCtaPills() {
   const orderedPills = os === 'android' ? [playPill, applePill] : [applePill, playPill];
 
   return (
-    <div className="mt-2 md:mt-6 grid grid-cols-2 max-[359px]:grid-cols-1 gap-3 w-full md:flex md:flex-wrap md:w-auto md:justify-start">
+    <div className="mt-4 md:mt-5 grid grid-cols-2 max-[359px]:grid-cols-1 gap-2.5 sm:gap-3 w-full md:flex md:flex-wrap md:w-auto md:justify-start">
       {orderedPills.map((pill) => (
         <a
           key={pill.id}
@@ -77,14 +77,14 @@ export function StoreCtaPills() {
           target={pill.href === '#' ? undefined : '_blank'}
           rel={pill.href === '#' ? undefined : 'noopener noreferrer'}
           aria-label={pill.ariaLabel}
-          className="inline-flex items-center justify-center gap-2.5 min-h-[48px] h-12 rounded-full px-5 py-2 bg-[#421d24] hover:bg-[#2d1217] text-[#ffffff] transition-transform duration-150 active:scale-[0.98] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24] focus-visible:ring-offset-2 focus-visible:ring-offset-[#d4c7ff]"
+          className="inline-flex items-center justify-center gap-2.5 min-h-[48px] h-12 rounded-full px-4 sm:px-5 py-2 bg-[#421d24] hover:bg-[#2d1217] text-[#f2f0eb] transition-transform duration-150 active:scale-[0.98] motion-reduce:transition-none whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f2f0eb]"
         >
           {pill.icon}
           <span className="flex flex-col text-left leading-none gap-0.5">
             <span className="text-[9px] font-medium uppercase tracking-wider text-[#f2f0eb]/75 whitespace-nowrap">
               {pill.eyebrow}
             </span>
-            <span className="text-sm font-medium tracking-tight text-[#ffffff] whitespace-nowrap">
+            <span className="text-sm font-medium tracking-tight text-[#f2f0eb] whitespace-nowrap">
               {pill.title}
             </span>
           </span>
