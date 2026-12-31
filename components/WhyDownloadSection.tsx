@@ -20,17 +20,17 @@ export function WhyDownloadSection() {
     <section
       id="why-download"
       aria-labelledby="why-download-heading"
-      className="w-full min-h-[100svh] bg-[#0c4243] text-[#f2f0eb] flex items-center overflow-x-clip"
+      className="w-full min-h-[100svh] bg-royal text-on-dark flex items-center overflow-x-clip"
     >
       <RevealOnEnter className="w-full max-w-[1200px] mx-auto px-5 sm:px-8 py-14 sm:py-20">
         <div className="text-left">
-          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#d4c7ff]">
+          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-dark">
             {eyebrow}
           </span>
 
           <h2
             id="why-download-heading"
-            className="mt-2 text-[30px] sm:text-[40px] lg:text-[49px] font-[460] text-[#f2f0eb] tracking-[-0.025em] leading-[1.06] max-w-xl"
+            className="mt-2 text-[30px] sm:text-[40px] lg:text-[49px] font-[460] text-on-dark tracking-[-0.025em] leading-[1.06] max-w-xl"
           >
             {heading}
           </h2>
@@ -39,52 +39,52 @@ export function WhyDownloadSection() {
         {/* Mobile: stacked cards (Without first, then With). Desktop: side by side, With dominant + overlapping podium */}
         <div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-stretch">
           {/* Without the app card */}
-          <div className="lg:col-span-5 rounded-[20px] border border-dashed border-[#4f8081] bg-transparent p-6 sm:p-7 flex flex-col justify-between text-[#8fb3b3]">
+          <div className="lg:col-span-5 rounded-[20px] border border-dashed border-lavender/45 bg-transparent p-6 sm:p-7 flex flex-col justify-between text-comparison">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#8fb3b3]">
+              <span className="text-xs font-semibold uppercase tracking-[0.08em] text-comparison">
                 {withoutLabel}
               </span>
 
               <ul className="mt-5 space-y-4">
                 {withoutItems.map((item) => (
                   <li key={item} className="flex items-start gap-3 text-base leading-snug">
-                    <span className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full border border-[#4f8081] shrink-0">
-                      <X className="w-3 h-3 text-[#8fb3b3]" aria-hidden="true" />
+                    <span className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full border border-lavender/45 shrink-0">
+                      <X className="w-3 h-3 text-comparison" aria-hidden="true" />
                     </span>
-                    <span className="line-through decoration-[#8fb3b3]/70">{item}</span>
+                    <span className="line-through decoration-lavender">{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
           </div>
 
-          {/* With the app card (visually dominant on desktop, wine ground + flat lilac clipped corner + overlapping desktop mockup) */}
+          {/* With the app card (visually dominant on desktop, dark card + clipped corner + overlapping desktop mockup) */}
           <div className="lg:col-span-7 relative">
-            <div className="relative h-full rounded-[20px] bg-[#421d24] text-[#f2f0eb] p-6 sm:p-8 lg:min-h-[360px] flex flex-col justify-between">
-              {/* Clipped flat lilac corner circle */}
+            <div className="relative h-full rounded-[20px] bg-indigo text-on-dark p-6 sm:p-8 lg:min-h-[360px] flex flex-col justify-between">
+              {/* Clipped lavender corner circle */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 rounded-[20px] overflow-hidden"
               >
-                <span className="absolute -top-12 -right-12 w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-[#d4c7ff]" />
+                <span className="absolute -top-12 -right-12 w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-lavender" />
               </div>
 
               <div className="relative z-10 pr-10 sm:pr-14 lg:pr-72 xl:pr-80">
-                <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#d4c7ff]">
+                <span className="text-xs font-semibold uppercase tracking-[0.08em] text-lavender">
                   {withLabel}
                 </span>
 
                 <ul className="mt-5 space-y-4 sm:space-y-5">
                   {withItems.map((item) => (
                     <li key={item.title} className="flex items-start gap-3.5">
-                      <span className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#d4c7ff]/15 shrink-0">
-                        <Check className="w-3.5 h-3.5 text-[#d4c7ff]" aria-hidden="true" />
+                      <span className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-violet shrink-0">
+                        <Check className="w-3.5 h-3.5 text-on-primary" aria-hidden="true" />
                       </span>
                       <div className="min-w-0">
-                        <p className="text-base sm:text-[17px] font-medium text-[#f2f0eb] leading-snug">
+                        <p className="text-base sm:text-[17px] font-medium text-on-dark leading-snug">
                           {item.title}
                         </p>
-                        <p className="mt-0.5 text-sm text-[#f2f0eb]/80 leading-relaxed">
+                        <p className="mt-0.5 text-sm text-comparison leading-relaxed">
                           {item.description}
                         </p>
                       </div>
@@ -113,7 +113,7 @@ export function WhyDownloadSection() {
           </div>
         </div>
 
-        <p className="mt-6 text-sm text-[#8fb3b3] text-left">{howItWorksLine}</p>
+        <p className="mt-6 text-sm text-comparison text-left">{howItWorksLine}</p>
       </RevealOnEnter>
     </section>
   );

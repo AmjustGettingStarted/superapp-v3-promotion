@@ -2,30 +2,53 @@
 
 :root {
   --header-h: 4rem;
-  --color-wine: #421d24;
-  --color-parchment: #f2f0eb;
-  --color-lilac: #d4c7ff;
-  --color-violet: #714cb6;
-  --color-ink: #292827;
-  --color-stone: #666666;
-  --color-soft-mist: #e3e3e2;
-  --color-white: #ffffff;
-  --color-deep-lagoon: #0c4243;
-  --color-wine-tick: #8b6670;
+  color-scheme: light;
+  --indigo: #160E35;
+  --royal: #4820A8;
+  --violet: #7139ED;
+  --lavender: #A78BFA;
+  --ice: #F5F1FF;
+  --background: var(--ice);
+  --foreground: var(--indigo);
+  --secondary: #524B6E;
+  --surface: #FFFFFF;
+  --download: #EDE6FF;
+  --hairline: #E5DEFA;
+  --divider: #D6CCF8;
+  --on-dark: var(--ice);
+  --muted-dark: #C4B5FD;
+  --comparison: #DDD4F8;
+  --primary: var(--violet);
+  --primary-hover: #5B28D1;
+  --on-primary: var(--surface);
+  --focus: var(--royal);
+  --focus-dark: var(--lavender);
+  --qr: var(--surface);
+  --beam: radial-gradient(var(--lavender) 40%, var(--violet) 65%, transparent 78%);
 }
 
 @theme inline {
-  --color-wine: var(--color-wine);
-  --color-parchment: var(--color-parchment);
-  --color-lilac: var(--color-lilac);
-  --color-violet: var(--color-violet);
-  --color-ink: var(--color-ink);
-  --color-stone: var(--color-stone);
-  --color-soft-mist: var(--color-soft-mist);
-  --color-deep-lagoon: var(--color-deep-lagoon);
-  --color-wine-tick: var(--color-wine-tick);
-  --color-background: var(--color-parchment);
-  --color-foreground: var(--color-ink);
+  --color-indigo: var(--indigo);
+  --color-royal: var(--royal);
+  --color-violet: var(--violet);
+  --color-lavender: var(--lavender);
+  --color-ice: var(--ice);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-secondary: var(--secondary);
+  --color-surface: var(--surface);
+  --color-download: var(--download);
+  --color-hairline: var(--hairline);
+  --color-divider: var(--divider);
+  --color-on-dark: var(--on-dark);
+  --color-muted-dark: var(--muted-dark);
+  --color-comparison: var(--comparison);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-focus: var(--focus);
+  --color-focus-dark: var(--focus-dark);
+  --color-qr: var(--qr);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -34,15 +57,15 @@ html {
   scroll-behavior: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: var(--color-parchment);
-  color: var(--color-ink);
+  background-color: var(--background);
+  color: var(--foreground);
   height: auto;
   min-height: 100svh;
 }
 
 body {
-  background-color: var(--color-parchment);
-  color: var(--color-ink);
+  background-color: var(--background);
+  color: var(--foreground);
   overflow-x: clip;
   width: 100%;
   height: auto;
@@ -101,14 +124,14 @@ html[data-popup-open] .animate-beam {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-parchment);
+  background: var(--background);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c9c6be;
+  background: var(--primary);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a8a49b;
+  background: var(--royal);
 }

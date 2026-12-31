@@ -1,4 +1,4 @@
-export type ChapterTheme = 'wine' | 'lilac' | 'white' | 'lagoon' | 'ink';
+export type ChapterTheme = 'indigo' | 'lavender' | 'white' | 'royal' | 'violet';
 
 export interface ChapterCardItem {
   id: number;
@@ -60,7 +60,7 @@ export const content = {
         cardImage: '/assets/screens/card-1.webp',
         imageWidth: 420,
         imageHeight: 947,
-        theme: 'wine',
+        theme: 'indigo',
       },
       {
         id: 2,
@@ -70,7 +70,7 @@ export const content = {
         cardImage: '/assets/screens/card-2.webp',
         imageWidth: 420,
         imageHeight: 947,
-        theme: 'lilac',
+        theme: 'lavender',
       },
       {
         id: 3,
@@ -90,7 +90,7 @@ export const content = {
         cardImage: '/assets/screens/card-4.webp',
         imageWidth: 420,
         imageHeight: 929,
-        theme: 'lagoon',
+        theme: 'royal',
       },
       {
         id: 5,
@@ -100,7 +100,7 @@ export const content = {
         cardImage: '/assets/screens/card-5.webp',
         imageWidth: 420,
         imageHeight: 929,
-        theme: 'ink',
+        theme: 'violet',
       },
     ] as ChapterCardItem[],
   },

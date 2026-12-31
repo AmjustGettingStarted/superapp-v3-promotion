@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#421d24",
+  themeColor: "#160E35",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -55,10 +55,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} antialiased selection:bg-[#421d24] selection:text-[#f2f0eb] bg-[#f2f0eb]`}
+      className={`${inter.variable} antialiased text-foreground selection:bg-royal selection:text-on-primary bg-background`}
     >
-      <body className="min-h-[100svh] flex flex-col bg-[#f2f0eb] text-[#292827] font-sans">
-        <div className="flex-1 flex flex-col w-full bg-[#f2f0eb]">
+      <body className="min-h-[100svh] flex flex-col bg-background text-foreground font-sans">
+        <div className="flex-1 flex flex-col w-full bg-background">
           {children}
         </div>
       </body>

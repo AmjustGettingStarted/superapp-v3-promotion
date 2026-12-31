@@ -26,23 +26,23 @@ function StaticHeroCards({ className = '' }: { className?: string }) {
   const cards = content.hero.staticCards;
   return (
     <div aria-hidden="true" className={`pointer-events-none select-none ${className}`}>
-      <div className="absolute left-0 top-2 sm:top-4 z-30 bg-[#ffffff]/92 border border-[#e3e3e2] rounded-[16px] px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 max-w-[126px] sm:max-w-[168px]">
-        <span className="w-2 h-2 rounded-full bg-[#421d24] shrink-0" />
-        <span className="text-[11px] sm:text-xs font-medium text-[#292827] leading-tight">
+      <div className="absolute left-0 top-2 sm:top-4 z-30 bg-surface/95 backdrop-blur-xl border border-hairline rounded-[16px] px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 max-w-[126px] sm:max-w-[168px]">
+        <span className="w-2 h-2 rounded-full bg-royal shrink-0" />
+        <span className="text-[11px] sm:text-xs font-medium text-foreground leading-tight">
           {cards[0]}
         </span>
       </div>
 
-      <div className="absolute right-0 top-[44%] -translate-y-1/2 z-30 bg-[#ffffff]/92 border border-[#e3e3e2] rounded-[16px] px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 max-w-[122px] sm:max-w-[164px]">
-        <span className="w-2 h-2 rounded-full bg-[#714cb6] shrink-0" />
-        <span className="text-[11px] sm:text-xs font-medium text-[#292827] leading-tight">
+      <div className="absolute right-0 top-[44%] -translate-y-1/2 z-30 bg-surface/95 backdrop-blur-xl border border-hairline rounded-[16px] px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 max-w-[122px] sm:max-w-[164px]">
+        <span className="w-2 h-2 rounded-full bg-violet shrink-0" />
+        <span className="text-[11px] sm:text-xs font-medium text-foreground leading-tight">
           {cards[1]}
         </span>
       </div>
 
-      <div className="absolute left-0 bottom-2 sm:bottom-5 z-30 bg-[#f2f0eb]/92 border border-[#e3e3e2] rounded-[16px] px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 max-w-[120px] sm:max-w-[160px]">
-        <span className="w-2 h-2 rounded-full bg-[#0c4243] shrink-0" />
-        <span className="text-[11px] sm:text-xs font-medium text-[#292827] leading-tight">
+      <div className="absolute left-0 bottom-2 sm:bottom-5 z-30 bg-surface/95 backdrop-blur-xl border border-hairline rounded-[16px] px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 max-w-[120px] sm:max-w-[160px]">
+        <span className="w-2 h-2 rounded-full bg-lavender shrink-0" />
+        <span className="text-[11px] sm:text-xs font-medium text-foreground leading-tight">
           {cards[2]}
         </span>
       </div>
@@ -110,7 +110,7 @@ function PushToStartControl({
             cy="66"
             r="60"
             fill="none"
-            stroke="#8b6670"
+            stroke="var(--lavender)"
             strokeWidth="6"
             strokeDasharray="1.4 4.88"
           />
@@ -119,7 +119,7 @@ function PushToStartControl({
             cy="66"
             r="60"
             fill="none"
-            stroke="#d4c7ff"
+            stroke="var(--violet)"
             strokeWidth="3"
             strokeLinecap="round"
             strokeDasharray="70 307"
@@ -141,7 +141,7 @@ function PushToStartControl({
           onClick={handleClick}
           tabIndex={tabIndex}
           aria-label={content.hero.startAriaLabel}
-          className={`relative z-10 w-[104px] h-[104px] rounded-full bg-[#d4c7ff] hover:bg-[#e3daff] text-[#421d24] flex flex-col items-center justify-center gap-1 transition-transform duration-150 cursor-pointer pointer-events-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f2f0eb] focus-visible:ring-offset-2 focus-visible:ring-offset-[#421d24] ${
+          className={`relative z-10 w-[104px] h-[104px] rounded-full bg-primary hover:bg-primary-hover text-on-primary flex flex-col items-center justify-center gap-1 transition-transform duration-150 cursor-pointer pointer-events-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-dark focus-visible:ring-offset-2 focus-visible:ring-offset-indigo ${
             isPressed ? 'scale-92' : 'active:scale-95'
           }`}
         >
@@ -152,7 +152,7 @@ function PushToStartControl({
         </button>
       </div>
 
-      <span className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[#f2f0eb]/75 select-none">
+      <span className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-dark select-none">
         {content.hero.pushToStartLabel}
       </span>
 
@@ -160,7 +160,7 @@ function PushToStartControl({
         type="button"
         onClick={triggerDownloadPopover}
         tabIndex={tabIndex}
-        className="inline-flex min-h-[44px] items-center px-3 text-sm font-medium text-[#d4c7ff] underline underline-offset-4 hover:text-[#ffffff] cursor-pointer pointer-events-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f2f0eb] rounded-lg"
+        className="inline-flex min-h-[44px] items-center px-3 text-sm font-medium text-lavender underline underline-offset-4 hover:text-surface cursor-pointer pointer-events-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-dark focus-visible:ring-offset-2 focus-visible:ring-offset-indigo rounded-lg"
       >
         {content.hero.downloadLinkLabel}
       </button>
@@ -218,7 +218,7 @@ export function HeroTransitionStage({
 
   const isHeroFeaturesAnimating = isAnimating && activePage <= 1;
 
-  // Reduced-motion fallback: stacked Wine Hero + Parchment Chapter Cards (normal scroll)
+  // Reduced-motion fallback: stacked Indigo Hero + Ice Lavender Chapter Cards (normal scroll)
   if (prefersReducedMotion) {
     return (
       <>
@@ -226,12 +226,12 @@ export function HeroTransitionStage({
           ref={heroSectionRef}
           id="hero"
           aria-label={content.hero.headline}
-          className="relative w-full min-h-[100svh] bg-[#421d24] text-[#f2f0eb] flex flex-col justify-between overflow-hidden"
+          className="relative w-full min-h-[100svh] bg-indigo text-on-dark flex flex-col justify-between overflow-hidden"
         >
           <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
             <defs>
               <pattern id="rm-hero-dots" width="24" height="24" patternUnits="userSpaceOnUse">
-                <circle cx="2" cy="2" r="1" fill="#f2f0eb" fillOpacity="0.1" />
+                <circle cx="2" cy="2" r="1" fill="var(--lavender)" fillOpacity="0.1" />
               </pattern>
             </defs>
             <rect width="100%" height="100%" fill="url(#rm-hero-dots)" />
@@ -241,10 +241,10 @@ export function HeroTransitionStage({
 
           <div className="relative z-10 w-full max-w-[1200px] mx-auto px-5 sm:px-8 pt-4 pb-6 flex-1 grid grid-cols-1 md:grid-cols-12 items-center gap-6">
             <div className="md:col-span-5 lg:col-span-6 flex flex-col items-start text-left">
-              <h1 className="text-[36px] sm:text-[46px] lg:text-[58px] font-[460] text-[#f2f0eb] tracking-[-0.028em] leading-[1.0] max-w-lg">
+              <h1 className="text-[36px] sm:text-[46px] lg:text-[58px] font-[460] text-on-dark tracking-[-0.028em] leading-[1.0] max-w-lg">
                 {content.hero.headline}
               </h1>
-              <p className="mt-3 text-base text-[#f2f0eb]/85 max-w-md leading-[1.45]">
+              <p className="mt-3 text-base text-muted-dark max-w-md leading-[1.45]">
                 {content.hero.supportingLine}
               </p>
 
@@ -264,7 +264,7 @@ export function HeroTransitionStage({
               <div className="relative w-full max-w-[374px] sm:max-w-[420px] md:max-w-[460px] h-[250px] sm:h-[320px] md:h-[400px] flex items-end justify-center">
                 <div
                   aria-hidden="true"
-                  className="w-[176px] sm:w-[210px] md:w-[240px] lg:w-[286px] h-[94%] rounded-t-full bg-[#d4c7ff]"
+                  className="w-[176px] sm:w-[210px] md:w-[240px] lg:w-[286px] h-[94%] rounded-t-full bg-lavender"
                 />
                 <div className="absolute bottom-0 h-[88%] md:h-[86%] aspect-[928/2092]">
                   <PhoneFrame
@@ -293,16 +293,16 @@ export function HeroTransitionStage({
 
         <section
           id="features"
-          className="relative w-full min-h-[100svh] py-12 sm:py-16 bg-[#f2f0eb] text-[#292827] flex flex-col justify-center"
+          className="relative w-full min-h-[100svh] py-12 sm:py-16 bg-background text-foreground flex flex-col justify-center"
         >
           <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-8 text-left">
-            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#421d24]">
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-royal">
               {content.features.eyebrow}
             </span>
-            <h2 className="mt-1 text-[28px] sm:text-[36px] lg:text-[42px] font-[460] text-[#292827] tracking-[-0.022em] leading-[1.08]">
+            <h2 className="mt-1 text-[28px] sm:text-[36px] lg:text-[42px] font-[460] text-foreground tracking-[-0.022em] leading-[1.08]">
               {content.features.heading}
             </h2>
-            <p className="mt-1.5 text-base text-[#666666] max-w-lg">
+            <p className="mt-1.5 text-base text-secondary max-w-lg">
               {content.features.subheading}
             </p>
           </div>
@@ -321,31 +321,31 @@ export function HeroTransitionStage({
       id="hero"
       className={
         activeView === 'hero'
-          ? 'relative w-full h-[100svh] min-h-[100svh] overflow-hidden bg-[#421d24] select-none'
-          : 'relative w-full min-h-[100svh] overflow-x-clip bg-[#f2f0eb]'
+          ? 'relative w-full h-[100svh] min-h-[100svh] overflow-hidden bg-indigo select-none'
+          : 'relative w-full min-h-[100svh] overflow-x-clip bg-background'
       }
       aria-label={content.hero.headline}
     >
-      {/* Layer 1: Flat Wine Hero Surface + Fine SVG Dot Grid */}
+      {/* Layer 1: Flat Indigo Hero Surface + Fine SVG Dot Grid */}
       <motion.div
         style={{
           scale: heroBgScale,
           opacity: heroBgOpacity,
           willChange: isHeroFeaturesAnimating ? 'transform, opacity' : 'auto',
         }}
-        className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden bg-[#421d24]"
+        className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden bg-indigo"
       >
         <svg aria-hidden="true" className="h-full w-full">
           <defs>
             <pattern id="hero-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1" fill="#f2f0eb" fillOpacity="0.1" />
+              <circle cx="2" cy="2" r="1" fill="var(--lavender)" fillOpacity="0.1" />
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#hero-dot-grid)" />
         </svg>
       </motion.div>
 
-      {/* Layer 2: Non-Sticky Hero Header + Copy + Lilac Arch + Hero Phone + Cards + Push-to-Start */}
+      {/* Layer 2: Non-Sticky Hero Header + Copy + Lavender Arch + Hero Phone + Cards + Push-to-Start */}
       <motion.div
         style={{
           opacity: heroContentOpacity,
@@ -362,10 +362,10 @@ export function HeroTransitionStage({
         <div className="w-full max-w-[1200px] mx-auto px-3 sm:px-8 pt-2 pb-4 sm:pb-6 flex-1 min-h-0 flex flex-col md:grid md:grid-cols-12 md:items-center md:gap-6 lg:gap-8">
           {/* Copy + Desktop Push-to-Start */}
           <div className="md:col-span-5 lg:col-span-6 px-2 sm:px-0 flex flex-col items-start text-left shrink-0">
-            <h1 className="text-[34px] sm:text-[42px] lg:text-[58px] font-[460] text-[#f2f0eb] tracking-[-0.028em] leading-[1.0] max-w-lg">
+            <h1 className="text-[34px] sm:text-[42px] lg:text-[58px] font-[460] text-on-dark tracking-[-0.028em] leading-[1.0] max-w-lg">
               {content.hero.headline}
             </h1>
-            <p className="mt-2 sm:mt-3 text-[15px] sm:text-base text-[#f2f0eb]/85 max-w-md leading-[1.4]">
+            <p className="mt-2 sm:mt-3 text-[15px] sm:text-base text-muted-dark max-w-md leading-[1.4]">
               {content.hero.supportingLine}
             </p>
 
@@ -386,12 +386,12 @@ export function HeroTransitionStage({
             <div className="relative w-full max-w-[374px] sm:max-w-[420px] md:max-w-[460px] lg:max-w-[500px] h-full max-h-[290px] md:max-h-[440px] flex items-end justify-center">
               <div
                 aria-hidden="true"
-                className="hidden md:block absolute left-1/2 -translate-x-1/2 top-4 w-[240px] lg:w-[290px] h-[340px] lg:h-[395px] rounded-[16px] border border-[#f2f0eb]/18"
+                className="hidden md:block absolute left-1/2 -translate-x-1/2 top-4 w-[240px] lg:w-[290px] h-[340px] lg:h-[395px] rounded-[16px] border border-lavender/25"
               />
 
               <div
                 aria-hidden="true"
-                className="w-[176px] sm:w-[210px] md:w-[240px] lg:w-[286px] h-[94%] rounded-t-full bg-[#d4c7ff]"
+                className="w-[176px] sm:w-[210px] md:w-[240px] lg:w-[286px] h-[94%] rounded-t-full bg-lavender"
               />
 
               <div className="absolute bottom-0 h-[88%] md:h-[86%] aspect-[928/2092] pointer-events-none">
@@ -420,14 +420,14 @@ export function HeroTransitionStage({
         </div>
       </motion.div>
 
-      {/* Layer 3: Expanding Parchment Features Surface (transform + opacity only) */}
+      {/* Layer 3: Expanding Ice Lavender Features Surface (transform + opacity only) */}
       <motion.div
         style={{
           scale: backdropScale,
           opacity: backdropOpacity,
           willChange: isHeroFeaturesAnimating ? 'transform, opacity' : 'auto',
         }}
-        className="absolute inset-0 bg-[#f2f0eb] pointer-events-none z-10 origin-center"
+        className="absolute inset-0 bg-background pointer-events-none z-10 origin-center"
       />
 
       {/* Layer 4: Features Chapter Cards Section */}
@@ -447,13 +447,13 @@ export function HeroTransitionStage({
           }}
           className="w-full max-w-[1200px] mx-auto px-5 sm:px-8 text-left select-none shrink-0"
         >
-          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#421d24]">
+          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-royal">
             {content.features.eyebrow}
           </span>
-          <h2 className="mt-1 text-[28px] sm:text-[36px] lg:text-[42px] font-[460] text-[#292827] tracking-[-0.022em] leading-[1.06]">
+          <h2 className="mt-1 text-[28px] sm:text-[36px] lg:text-[42px] font-[460] text-foreground tracking-[-0.022em] leading-[1.06]">
             {content.features.heading}
           </h2>
-          <p className="mt-1.5 text-sm sm:text-base text-[#666666] max-w-lg leading-snug">
+          <p className="mt-1.5 text-sm sm:text-base text-secondary max-w-lg leading-snug">
             {content.features.subheading}
           </p>
         </motion.div>

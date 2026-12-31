@@ -4,51 +4,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { content, type ChapterCardItem, type ChapterTheme } from '@/lib/siteConfig';
 
-const THEME_STYLES: Record<
-  ChapterTheme,
-  {
-    card: string;
-    title: string;
-    description: string;
-    stroke: string;
-    fraction: string;
-  }
-> = {
-  wine: {
-    card: 'bg-[#421d24] text-[#f2f0eb]',
-    title: 'text-[#f2f0eb]',
-    description: 'text-[#f2f0eb]/80',
-    stroke: '#d4c7ff',
-    fraction: 'text-[#d4c7ff]/75',
-  },
-  lilac: {
-    card: 'bg-[#d4c7ff] text-[#292827]',
-    title: 'text-[#292827]',
-    description: 'text-[#292827]/80',
-    stroke: '#421d24',
-    fraction: 'text-[#421d24]/70',
-  },
-  white: {
-    card: 'bg-[#ffffff] border border-[#e3e3e2] text-[#292827]',
-    title: 'text-[#292827]',
-    description: 'text-[#666666]',
-    stroke: '#421d24',
-    fraction: 'text-[#421d24]/70',
-  },
-  lagoon: {
-    card: 'bg-[#0c4243] text-[#f2f0eb]',
-    title: 'text-[#f2f0eb]',
-    description: 'text-[#f2f0eb]/80',
-    stroke: '#d4c7ff',
-    fraction: 'text-[#d4c7ff]/75',
-  },
-  ink: {
-    card: 'bg-[#292827] text-[#f2f0eb]',
-    title: 'text-[#f2f0eb]',
-    description: 'text-[#f2f0eb]/80',
-    stroke: '#d4c7ff',
-    fraction: 'text-[#d4c7ff]/75',
-  },
+const THEME_STYLES: Record<ChapterTheme, string> = {
+  indigo: 'bg-indigo text-on-dark [--numeral:var(--lavender)]',
+  lavender: 'bg-lavender text-foreground [--numeral:var(--foreground)]',
+  white: 'bg-surface text-foreground ring-1 ring-inset ring-hairline [--numeral:var(--royal)]',
+  royal: 'bg-royal text-on-dark [--numeral:var(--lavender)]',
+  violet: 'bg-violet text-on-dark [--numeral:var(--ice)]',
 };
 
 function ChapterCardBody({
@@ -68,7 +29,7 @@ function ChapterCardBody({
   return (
     <div
       className={`group relative overflow-hidden rounded-[20px] px-5 pt-5 pb-0 flex flex-col justify-between ${
-        styles.card
+        styles
       } ${
         isDesktopStaggered
           ? isTaller
@@ -83,23 +44,23 @@ function ChapterCardBody({
             className="text-[46px] lg:text-[48px] font-[460] leading-none tracking-[-0.03em] tabular-nums select-none"
             style={{
               color: 'transparent',
-              WebkitTextStroke: `1px ${styles.stroke}`,
+              WebkitTextStroke: '1px var(--numeral)',
             }}
           >
             {item.numeral}
           </span>
-          <span className={`text-xs font-medium tabular-nums ${styles.fraction}`}>
+          <span className="text-xs font-medium tabular-nums">
             / {totalStr}
           </span>
         </div>
 
         <h3
-          className={`mt-3 text-[18px] lg:text-[17px] font-[540] leading-[1.2] tracking-[-0.015em] ${styles.title}`}
+          className="mt-3 text-[18px] lg:text-[17px] font-[540] leading-[1.2] tracking-[-0.015em]"
         >
           {item.title}
         </h3>
 
-        <p className={`mt-1.5 text-sm lg:text-[13px] leading-[1.4] ${styles.description}`}>
+        <p className="mt-1.5 text-sm lg:text-[13px] leading-[1.4]">
           {item.description}
         </p>
       </div>
@@ -208,11 +169,11 @@ export function ChapterCards({ isInteractive = true }: { isInteractive?: boolean
                     inline: 'start',
                   });
                 }}
-                className="min-h-[44px] px-1 flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24] rounded-full"
+                className="min-h-[44px] px-1 flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-full"
               >
                 <span
                   className={`block h-2 rounded-full transition-[width,background-color] duration-200 ${
-                    isActive ? 'w-7 bg-[#421d24]' : 'w-2 bg-[#292827]/25'
+                    isActive ? 'w-7 bg-primary' : 'w-2 bg-foreground/25'
                   }`}
                 />
               </button>

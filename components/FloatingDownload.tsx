@@ -335,9 +335,9 @@ export function FloatingDownload() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="mb-3 w-64 origin-bottom-right rounded-[16px] bg-[#ffffff]/95 md:backdrop-blur-[12px] border border-[#e3e3e2] p-4 flex flex-col items-center text-center"
+              className="mb-3 w-64 origin-bottom-right rounded-[16px] bg-surface backdrop-blur-xl border border-hairline p-4 flex flex-col items-center text-center"
             >
-              <div className="relative w-28 h-28 rounded-[12px] bg-[#ffffff] border border-[#e3e3e2] p-2">
+              <div className="relative w-28 h-28 rounded-[12px] bg-qr border border-hairline p-2">
                 <Image
                   src={QR_IMAGE_SRC}
                   alt={`QR code to download ${APP_NAME}`}
@@ -347,7 +347,7 @@ export function FloatingDownload() {
                   sizes="112px"
                 />
               </div>
-              <p className="mt-2.5 text-xs font-semibold text-[#292827]">
+              <p className="mt-2.5 text-xs font-semibold text-foreground">
                 {content.downloadBlock.qrLabel}
               </p>
 
@@ -357,7 +357,7 @@ export function FloatingDownload() {
                   target={APP_STORE_URL === '#' ? undefined : '_blank'}
                   rel={APP_STORE_URL === '#' ? undefined : 'noopener noreferrer'}
                   aria-label="Download on the App Store"
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] w-full rounded-full bg-[#421d24] hover:bg-[#2d1217] text-[#ffffff] text-xs font-medium px-4 transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24]"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] w-full rounded-full bg-primary hover:bg-primary-hover text-on-primary text-xs font-medium px-4 transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <AppleIcon className="w-4 h-4 shrink-0" />
                   <span>App Store</span>
@@ -367,7 +367,7 @@ export function FloatingDownload() {
                   target={PLAY_STORE_URL === '#' ? undefined : '_blank'}
                   rel={PLAY_STORE_URL === '#' ? undefined : 'noopener noreferrer'}
                   aria-label="Get it on Google Play"
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] w-full rounded-full bg-[#f2f0eb] hover:bg-[#d4c7ff] border border-[#e3e3e2] text-[#292827] text-xs font-medium px-4 transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24]"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] w-full rounded-full bg-background hover:bg-hairline border border-divider text-foreground text-xs font-medium px-4 transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <PlayIcon className="w-4 h-4 shrink-0" />
                   <span>Google Play</span>
@@ -381,7 +381,7 @@ export function FloatingDownload() {
           <div className="group flex items-center">
             <span
               aria-hidden="true"
-              className="mr-3 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-[#292827] text-[#f2f0eb] border border-[#f2f0eb]/15 pointer-events-none select-none opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-[opacity,transform] duration-200"
+              className="mr-3 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-background text-foreground border border-hairline pointer-events-none select-none opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-[opacity,transform] duration-200"
             >
               Scan QR
             </span>
@@ -398,9 +398,9 @@ export function FloatingDownload() {
               ry="50%"
               duration={2800}
               paused={!showFloatingTrigger || isDesktopOpen}
-              containerClassName="h-14 w-14 bg-[#6e3a46] p-[1.5px] transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4c7ff] focus-visible:ring-offset-2"
-              borderClassName="h-14 w-14 bg-[radial-gradient(#a855f7_40%,#714cb6_65%,transparent_78%)] opacity-100"
-              className="border-0 bg-[#421d24] hover:bg-[#2d1217] text-[#ffffff] backdrop-blur-none"
+              containerClassName="h-14 w-14 bg-indigo p-[1.5px] transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              borderClassName="h-14 w-14 opacity-100"
+              className="border-0 bg-royal hover:bg-indigo text-on-primary backdrop-blur-none"
             >
               <QrCode className="w-6 h-6" aria-hidden="true" />
             </MovingBorderButton>
@@ -438,9 +438,9 @@ export function FloatingDownload() {
           ry="22"
           duration={3000}
           paused={!showFloatingTrigger || isSheetOpen}
-          containerClassName="h-11 w-auto bg-[#6e3a46] p-[1.5px] active:scale-95 transition-transform duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4c7ff]"
-          borderClassName="h-16 w-16 bg-[radial-gradient(#a855f7_40%,#714cb6_65%,transparent_78%)] opacity-100"
-          className="gap-2 border-0 bg-[#421d24] hover:bg-[#2d1217] px-4 text-[#ffffff] text-sm font-medium whitespace-nowrap backdrop-blur-none"
+          containerClassName="h-11 w-auto bg-indigo p-[1.5px] active:scale-95 transition-transform duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          borderClassName="h-16 w-16 opacity-100"
+          className="gap-2 border-0 bg-royal hover:bg-indigo px-4 text-on-primary text-sm font-medium whitespace-nowrap backdrop-blur-none"
         >
           <Smartphone className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Get App</span>
@@ -458,7 +458,7 @@ export function FloatingDownload() {
               transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
               onClick={closeSheet}
               aria-hidden="true"
-              className="fixed inset-0 bg-[#292827]/60"
+              className="fixed inset-0 bg-indigo/60"
             />
 
             <motion.div
@@ -472,23 +472,23 @@ export function FloatingDownload() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: '100%' }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 w-full max-w-md rounded-t-[20px] bg-[#f2f0eb] border-t border-[#e3e3e2] px-5 pt-4 pb-8 focus:outline-none"
+              className="relative z-10 w-full max-w-md rounded-t-[20px] bg-background backdrop-blur-xl border-t border-hairline px-5 pt-4 pb-8 focus:outline-none"
             >
-              <div className="w-10 h-1 rounded-full bg-[#292827]/20 mx-auto mb-4" aria-hidden="true" />
+              <div className="w-10 h-1 rounded-full bg-secondary mx-auto mb-4" aria-hidden="true" />
 
               <div className="flex items-start justify-between gap-3">
                 <div className="text-left">
-                  <h2 id="mobile-sheet-title" className="text-base font-[540] text-[#292827]">
+                  <h2 id="mobile-sheet-title" className="text-base font-[540] text-foreground">
                     {APP_NAME}
                   </h2>
-                  <p className="mt-0.5 text-sm text-[#666666]">Choose your store to download</p>
+                  <p className="mt-0.5 text-sm text-secondary">Choose your store to download</p>
                 </div>
 
                 <button
                   type="button"
                   onClick={closeSheet}
                   aria-label="Close download sheet"
-                  className="w-11 h-11 rounded-full bg-[#ffffff] hover:bg-[#d4c7ff] border border-[#e3e3e2] text-[#292827] flex items-center justify-center shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24]"
+                  className="w-11 h-11 rounded-full bg-background hover:bg-hairline border border-divider text-foreground flex items-center justify-center shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -503,14 +503,14 @@ export function FloatingDownload() {
                     rel={store.href === '#' ? undefined : 'noopener noreferrer'}
                     onClick={closeSheet}
                     aria-label={store.ariaLabel}
-                    className={`w-full flex items-center justify-center gap-3 px-4 min-h-[52px] rounded-full transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24] ${store.isPrimary
-                      ? 'bg-[#421d24] text-[#ffffff]'
-                      : 'bg-[#ffffff] border border-[#e3e3e2] text-[#292827]'
+                    className={`w-full flex items-center justify-center gap-3 px-4 min-h-[52px] rounded-full transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background ${store.isPrimary
+                      ? 'bg-primary hover:bg-primary-hover text-on-primary'
+                      : 'bg-background hover:bg-hairline border border-divider text-foreground'
                       }`}
                   >
                     {store.id === 'appstore' ? (
                       <AppleIcon
-                        className={`w-5 h-5 shrink-0 ${store.isPrimary ? 'text-[#ffffff]' : 'text-[#292827]'
+                        className={`w-5 h-5 shrink-0 ${store.isPrimary ? 'text-on-primary' : 'text-foreground'
                           }`}
                       />
                     ) : (
@@ -519,7 +519,7 @@ export function FloatingDownload() {
 
                     <span className="flex flex-col text-left leading-tight">
                       <span
-                        className={`text-[10px] font-medium leading-none ${store.isPrimary ? 'text-[#f2f0eb]/75' : 'text-[#666666]'
+                        className={`text-[10px] font-medium leading-none ${store.isPrimary ? 'text-on-primary' : 'text-secondary'
                           }`}
                       >
                         {store.eyebrow}

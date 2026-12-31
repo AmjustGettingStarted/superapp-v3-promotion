@@ -136,7 +136,7 @@ export function InvoicePopup({ invoiceUrl }: InvoicePopupProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-headline"
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[rgba(0,0,0,0.6)] px-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-indigo/60 backdrop-blur-xl px-4"
       style={{
         paddingTop: 'max(16px, env(safe-area-inset-top))',
         paddingBottom: 'max(16px, env(safe-area-inset-bottom))',
@@ -151,10 +151,10 @@ export function InvoicePopup({ invoiceUrl }: InvoicePopupProps) {
           maxHeight: 'calc(100dvh - max(32px, env(safe-area-inset-top) + env(safe-area-inset-bottom)))',
         }}
       >
-        {/* Card: flat layered "pocket" (lilac card behind curved parchment sheet) */}
+        {/* Card: flat layered "pocket" (lavender panel behind curved ice sheet) */}
         <div className="relative w-full shrink-0">
-          {/* Back Lilac Card */}
-          <div className="relative z-0 mx-[6%] h-[206px] overflow-hidden rounded-t-[24px] bg-[#d4c7ff] border-x border-t border-[#292827]/12">
+          {/* Back lavender panel */}
+          <div className="relative z-0 mx-[6%] h-[206px] overflow-hidden rounded-t-[24px] bg-lavender border-x border-t border-hairline">
             <span className="absolute left-4 top-4 h-6 w-24">
               <Image
                 src="/assets/logos/kalyani-motors.png"
@@ -166,20 +166,20 @@ export function InvoicePopup({ invoiceUrl }: InvoicePopupProps) {
               />
             </span>
 
-            {/* Top-right Close X (>=44px tap area, 36px parchment circle + ink X) */}
+            {/* Top-right Close X (>=44px tap area, 36px light circle + indigo X) */}
             <button
               type="button"
               onClick={handleClose}
               aria-label={copy.closeLabel}
-              className="absolute right-2 top-2 z-20 flex h-11 w-11 items-center justify-center rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24]"
+              className="absolute right-2 top-2 z-20 flex h-11 w-11 items-center justify-center rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f2f0eb] border border-[#292827]/15 text-[#292827] hover:bg-[#ffffff] transition-colors">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-background border border-hairline text-foreground hover:bg-hairline transition-colors">
                 <X className="h-4 w-4" aria-hidden="true" />
               </span>
             </button>
 
             {/* App screenshot peeking out of the pocket, kept below header row */}
-            <div className="absolute bottom-0 left-1/2 h-[142px] w-[92px] -translate-x-1/2 overflow-hidden rounded-t-[16px] border border-[#292827]/15 bg-[#ffffff]">
+            <div className="absolute bottom-0 left-1/2 h-[142px] w-[92px] -translate-x-1/2 overflow-hidden rounded-t-[16px] border border-hairline bg-surface">
               <Image
                 src="/assets/screens/img3.png"
                 alt="Kalyani Motors Super App preview"
@@ -191,46 +191,46 @@ export function InvoicePopup({ invoiceUrl }: InvoicePopupProps) {
             </div>
           </div>
 
-          {/* Front Parchment Pocket with flat curved top edge */}
-          <div className="relative z-10 -mt-8 rounded-b-[24px] bg-[#f2f0eb] border-x border-b border-[#e3e3e2] px-5 sm:px-6 pb-4 pt-3 text-left">
-            <span aria-hidden="true" className="absolute -top-8 left-0 h-8 w-[20%] rounded-tl-[20px] bg-[#d4c7ff] border-l border-[#292827]/10" />
-            <span aria-hidden="true" className="absolute -top-8 right-0 h-8 w-[20%] rounded-tr-[20px] bg-[#d4c7ff] border-r border-[#292827]/10" />
+          {/* Front pocket with flat curved top edge */}
+          <div className="relative z-10 -mt-8 rounded-b-[24px] bg-background border-x border-b border-hairline px-5 sm:px-6 pb-4 pt-3 text-left">
+            <span aria-hidden="true" className="absolute -top-8 left-0 h-8 w-[20%] rounded-tl-[20px] bg-lavender border-l border-hairline" />
+            <span aria-hidden="true" className="absolute -top-8 right-0 h-8 w-[20%] rounded-tr-[20px] bg-lavender border-r border-hairline" />
             <svg
               className="absolute left-0 -top-[26px] h-7 w-full"
               viewBox="0 0 360 28"
               preserveAspectRatio="none"
               aria-hidden="true"
             >
-              <path d="M0 28 C 100 2 260 2 360 28 Z" fill="#f2f0eb" />
+              <path d="M0 28 C 100 2 260 2 360 28 Z" fill="var(--background)" />
             </svg>
 
-            {/* Small lilac chip above headline */}
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#d4c7ff] px-2.5 py-1 text-xs font-medium text-[#292827]">
-              <Check className="h-3.5 w-3.5 text-[#421d24]" aria-hidden="true" />
+            {/* Small status chip above headline */}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-download px-2.5 py-1 text-xs font-medium text-foreground">
+              <Check className="h-3.5 w-3.5 text-royal" aria-hidden="true" />
               <span>{copy.verifiedChip}</span>
             </span>
 
             <h2
               id="modal-headline"
               style={{ textWrap: 'balance' }}
-              className="mt-2.5 text-[23px] font-[460] leading-[1.14] tracking-[-0.02em] text-[#292827]"
+              className="mt-2.5 text-[23px] font-[460] leading-[1.14] tracking-[-0.02em] text-foreground"
             >
               {copy.headline}
             </h2>
 
             {/* Urgency chip directly under headline */}
             <div className="mt-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#421d24] px-3 py-1 text-[12.5px] font-medium text-[#d4c7ff]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo px-3 py-1 text-[12.5px] font-medium text-lavender">
                 <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{copy.urgencyChip}</span>
               </span>
             </div>
 
-            <p className="mt-2.5 text-sm leading-[1.45] text-[#666666]">
+            <p className="mt-2.5 text-sm leading-[1.45] text-secondary">
               {copy.vaultPitch}
             </p>
 
-            {/* Primary OS-matched Wine CTA */}
+            {/* Primary OS-matched CTA */}
             <MovingBorderButton
               as="a"
               href={primary.url}
@@ -240,13 +240,13 @@ export function InvoicePopup({ invoiceUrl }: InvoicePopupProps) {
               rx="16"
               ry="16"
               duration={3200}
-              containerClassName="mt-4 block h-14 w-full bg-[#6e3a46] p-[1.5px] transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#421d24] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f2f0eb]"
-              borderClassName="h-24 w-24 bg-[radial-gradient(#a855f7_40%,#714cb6_65%,transparent_78%)] opacity-100"
-              className="gap-3 border-0 bg-[#421d24] hover:bg-[#2d1217] px-5 text-[#f2f0eb] backdrop-blur-none"
+              containerClassName="mt-4 block h-14 w-full bg-royal p-[1.5px] transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              borderClassName="h-24 w-24 opacity-100"
+              className="gap-3 border-0 bg-primary hover:bg-primary-hover px-5 text-on-primary backdrop-blur-none"
             >
               <primary.Icon className="h-5 w-5 shrink-0" />
               <span className="flex flex-col text-left leading-tight">
-                <span className="text-[10px] font-medium tracking-wide text-[#f2f0eb]/80">
+                <span className="text-[10px] font-medium tracking-wide text-on-primary">
                   {primary.label}
                 </span>
                 <span className="text-base font-semibold">{primary.name}</span>
@@ -258,15 +258,15 @@ export function InvoicePopup({ invoiceUrl }: InvoicePopupProps) {
               <a
                 href={secondary.url}
                 {...extProps(secondary.url)}
-                className="inline-flex min-h-[44px] items-center text-sm font-medium text-[#714cb6] hover:underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#714cb6] rounded-md px-2"
+                className="inline-flex min-h-[44px] items-center text-sm font-medium text-primary hover:underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-md px-2"
               >
                 {copy.alsoOnPrefix} {secondary.name}
               </a>
             </div>
 
             {/* Desktop-only QR */}
-            <div className="mt-2 hidden items-center justify-center gap-3 border-t border-[#e3e3e2] pt-3 md:flex">
-              <div className="relative h-16 w-16 rounded-[12px] bg-[#ffffff] border border-[#e3e3e2] p-1.5 shrink-0">
+            <div className="mt-2 hidden items-center justify-center gap-3 border-t border-hairline pt-3 md:flex">
+              <div className="relative h-16 w-16 rounded-[12px] bg-qr border border-hairline p-1.5 shrink-0">
                 <Image
                   src={QR_IMAGE_SRC}
                   alt={`QR code to download ${APP_NAME}`}
@@ -276,7 +276,7 @@ export function InvoicePopup({ invoiceUrl }: InvoicePopupProps) {
                   sizes="64px"
                 />
               </div>
-              <span className="text-xs font-medium text-[#292827]">{copy.qrLabel}</span>
+              <span className="text-xs font-medium text-foreground">{copy.qrLabel}</span>
             </div>
           </div>
         </div>
@@ -286,9 +286,9 @@ export function InvoicePopup({ invoiceUrl }: InvoicePopupProps) {
           type="button"
           onClick={triggerDownload}
           aria-label={copy.downloadInvoiceAriaLabel}
-          className="inline-flex min-h-[48px] w-auto shrink-0 items-center gap-2.5 rounded-full bg-[#f2f0eb] border border-[#e3e3e2] px-5 text-sm font-medium text-[#292827] transition-[transform,opacity] duration-150 hover:opacity-95 active:scale-[0.98] motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4c7ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#292827]"
+          className="inline-flex min-h-[48px] w-auto shrink-0 items-center gap-2.5 rounded-full bg-background border border-hairline px-5 text-sm font-medium text-foreground transition-[transform,opacity] duration-150 hover:opacity-95 active:scale-[0.98] motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#d4c7ff] text-[#292827] shrink-0">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-lavender text-foreground shrink-0">
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
           <span>{copy.downloadInvoiceLabel}</span>
