@@ -1,161 +1,101 @@
-import React from 'react';
 import Image from 'next/image';
+import { CalendarCheck, Download, User } from 'lucide-react';
 import { APP_NAME, QR_IMAGE_SRC, content } from '@/lib/siteConfig';
 import { StoreCtaPills } from '@/components/StoreCtaPills';
 import { RevealOnEnter } from '@/components/RevealOnEnter';
+import './DownloadSection.css';
+
+const stepIcons = [Download, User, CalendarCheck];
+
+function StoreArtwork() {
+  return (
+    <div className="download-artwork">
+      <svg aria-hidden="true" viewBox="0 0 48 48" className="absolute -top-[5%] left-[9%] w-[11%] fill-primary">
+        <path d="M24 0C26 19 29 22 48 24C29 26 26 29 24 48C22 29 19 26 0 24C19 22 22 19 24 0Z" />
+      </svg>
+      <Image
+        src="/assets/download-ring.png"
+        alt=""
+        width={1060}
+        height={273}
+        unoptimized
+        className="absolute left-0 top-[41%] opacity-85 h-[42%] w-full -rotate-[11deg]"
+      />
+      <Image
+        src={content.downloadBlock.screenImage}
+        alt={`${APP_NAME} on Google Play and the App Store`}
+        width={1584}
+        height={1440}
+        unoptimized
+        className="absolute right-0 top-0 h-full w-[89%]"
+      />
+    </div>
+  );
+}
 
 export function DownloadSection() {
-  const {
-    eyebrow,
-    heading,
-    validLabel,
-    ticketHeading,
-    closer,
-    stepChips,
-    compatibilityLabel,
-    qrLabel,
-    qrHint,
-    screenImage,
-  } = content.downloadBlock;
+  const copy = content.downloadBlock;
 
   return (
     <section
       id="store-download"
       aria-labelledby="download-block-heading"
-      className="w-full flex-1 flex flex-col justify-center bg-download text-foreground px-5 sm:px-8 py-14 sm:py-20 overflow-x-clip"
+      className="download-section"
     >
-      <RevealOnEnter className="max-w-[1200px] w-full mx-auto">
-        {/* Heading above ticket */}
-        <div className="text-left">
-          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-royal">
-            {eyebrow}
+      <div className="download-backdrop" aria-hidden="true" />
+      <RevealOnEnter className="relative z-10 mx-auto max-w-[1456px]">
+        <header className="md:pl-[0.8%]">
+          <span className="flex items-center gap-3 text-[clamp(12px,1.1vw,18px)] font-semibold uppercase tracking-[0.2em]">
+            {copy.eyebrow}
+            <span aria-hidden="true" className="h-[1.5px] w-7 bg-primary" />
           </span>
           <h2
             id="download-block-heading"
-            className="mt-2 text-[28px] sm:text-[38px] lg:text-[46px] font-[460] text-foreground tracking-[-0.025em] leading-[1.06] max-w-xl"
+            className="mt-[0.36em] text-[clamp(26px,7.2vw,44px)] font-semibold leading-[1.06] tracking-[-0.025em] md:text-[clamp(34px,3.94vw,63px)]"
           >
-            {heading}
+            {copy.heading}
+            <span className="block text-[1.12em] text-primary">{copy.headingAccent}</span>
           </h2>
-        </div>
+        </header>
 
-        {/* Boarding Pass Ticket */}
-        <div className="relative mt-8 sm:mt-10 rounded-[22px] bg-background border border-foreground/15">
-          {/* Mobile overlapping dual-phone image (top-right edge) */}
-          <div className="md:hidden pointer-events-none absolute -top-7 -right-1 z-20 w-[124px] sm:w-[144px]">
+        <div className="download-card">
+          <StoreArtwork />
+          <div className="download-stub">
             <Image
-              src={screenImage}
-              alt={`${APP_NAME} on Google Play and App Store`}
-              width={3000}
-              height={3000}
-              quality={80}
-              loading="lazy"
-              sizes="144px"
-              className="w-full h-auto object-contain"
+              src={QR_IMAGE_SRC}
+              alt={copy.qrLabel}
+              width={184}
+              height={184}
+              className="w-24 rounded-[18px] bg-white p-2 shadow-[0_8px_24px_-6px_rgba(22,14,53,0.10)] md:w-[57%] lg:p-3"
             />
-          </div>
-
-          {/* Desktop overlapping dual-phone image (breaking out of top-right edge) */}
-          <div className="hidden md:block pointer-events-none absolute md:-top-10 md:-right-4 lg:-top-14 lg:-right-6 z-20 md:w-[220px] lg:w-[260px]">
-            <Image
-              src={screenImage}
-              alt={`${APP_NAME} on Google Play and App Store`}
-              width={3000}
-              height={3000}
-              quality={80}
-              loading="lazy"
-              sizes="260px"
-              className="w-full h-auto object-contain"
-            />
-          </div>
-
-          {/* MOBILE TICKET (< md): Stacked with horizontal perforation */}
-          <div className="flex flex-col md:hidden">
-            <div className="p-5 pr-[122px] sm:pr-[144px] text-left">
-              <span className="text-xs font-medium text-secondary">{validLabel}</span>
-              <h3 className="mt-1.5 text-[24px] font-[460] tracking-[-0.02em] leading-[1.12] text-foreground">
-                {ticketHeading}
-              </h3>
-
-              <div className="mt-3.5 flex flex-wrap gap-1.5">
-                {stepChips.map((chip) => (
-                  <span
-                    key={chip}
-                    className="rounded-full bg-download px-2.5 py-1 text-xs font-medium text-royal"
-                  >
-                    {chip}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Horizontal dashed perforation + section-matched notch circles */}
-            <div
-              className="relative w-full border-t-[1.5px] border-dashed border-divider"
-              aria-hidden="true"
-            >
-              <span className="absolute -left-3.5 -top-3.5 h-7 w-7 rounded-full bg-download" />
-              <span className="absolute -right-3.5 -top-3.5 h-7 w-7 rounded-full bg-download" />
-            </div>
-
-            <div className="p-5 text-left">
-              <StoreCtaPills />
-              <p className="mt-3 text-xs font-medium text-secondary">{compatibilityLabel}</p>
-            </div>
-          </div>
-
-          {/* DESKTOP TICKET (md+): Left QR stub | vertical perforation | Main body */}
-          <div className="hidden md:flex md:items-stretch">
-            {/* Left QR Stub */}
-            <div className="md:w-[210px] lg:w-[248px] shrink-0 p-6 lg:p-8 flex flex-col items-center justify-center text-center">
-              <div className="relative w-28 h-28 lg:w-32 lg:h-32 p-2.5 bg-qr border border-hairline rounded-[16px]">
-                <Image
-                  src={QR_IMAGE_SRC}
-                  alt={`QR code to download ${APP_NAME}`}
-                  fill
-                  loading="lazy"
-                  className="object-contain p-2"
-                  sizes="128px"
-                />
-              </div>
-              <span className="mt-3 text-sm font-semibold text-foreground">{qrLabel}</span>
-              <span className="mt-1 text-xs text-secondary leading-snug max-w-[164px]">
-                {qrHint}
-              </span>
-            </div>
-
-            {/* Vertical dashed perforation + top/bottom notch circles */}
-            <div
-              className="relative self-stretch border-l-[1.5px] border-dashed border-divider"
-              aria-hidden="true"
-            >
-              <span className="absolute -top-3.5 -left-3.5 h-7 w-7 rounded-full bg-download" />
-              <span className="absolute -bottom-3.5 -left-3.5 h-7 w-7 rounded-full bg-download" />
-            </div>
-
-            {/* Main Ticket Body */}
-            <div className="flex-1 p-7 lg:p-9 md:pr-[204px] lg:pr-[248px] flex flex-col justify-center text-left">
-              <span className="text-xs font-medium text-secondary">{validLabel}</span>
-              <h3 className="mt-1.5 text-[28px] lg:text-[32px] font-[460] tracking-[-0.022em] leading-[1.1] text-foreground">
-                {ticketHeading}
-              </h3>
-              <p className="mt-2.5 text-sm lg:text-base text-secondary leading-relaxed max-w-md">
-                {closer}
+            <div>
+              <p className="font-semibold tracking-tight">{copy.qrLabel}</p>
+              <p className="mt-[0.55em] max-w-[12em] text-[max(12px,0.81em)] leading-snug text-secondary">
+                {copy.qrHint}
               </p>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                {stepChips.map((chip) => (
-                  <span
-                    key={chip}
-                    className="rounded-full bg-download px-3 py-1 text-xs font-medium text-royal"
-                  >
-                    {chip}
-                  </span>
-                ))}
-              </div>
-
-              <StoreCtaPills />
-              <p className="mt-3 text-xs font-medium text-secondary">{compatibilityLabel}</p>
             </div>
+          </div>
+          <div className="download-body">
+            <p className="download-caption">{copy.validLabel}</p>
+            <h3 className="mt-[0.22em] text-[clamp(21px,6vw,28px)] font-bold leading-[1.1] tracking-[-0.035em] md:text-[2.6vw] min-[1600px]:text-[42px]">
+              {copy.ticketHeading}
+            </h3>
+            <p className="mt-[0.64em] leading-[1.48] tracking-[-0.012em] text-secondary">
+              {copy.closer}
+            </p>
+            <ul className="mt-[0.95em] flex flex-wrap gap-[0.5em] text-[max(12px,0.9em)]">
+              {copy.stepChips.map((step, index) => {
+                const Icon = stepIcons[index];
+                return (
+                  <li key={step} className="flex items-center gap-[0.3em] rounded-full bg-[#E5DBFF] px-[0.85em] py-[0.45em] font-medium leading-tight">
+                    <Icon aria-hidden="true" className="size-[1.15em]" />
+                    {step}
+                  </li>
+                );
+              })}
+            </ul>
+            <StoreCtaPills />
+            <p className="download-caption">{copy.compatibilityLabel}</p>
           </div>
         </div>
       </RevealOnEnter>

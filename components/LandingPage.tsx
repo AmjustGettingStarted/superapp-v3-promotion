@@ -13,7 +13,7 @@ interface LandingPageProps {
 
 export function LandingPage({ verifiedInvoiceUrl, customerName }: LandingPageProps) {
   const downloadFinale = (
-    <div id="download-section" className="flex flex-col justify-between bg-download">
+    <div id="download-section" className="flex flex-col justify-between bg-background overflow-x-clip">
       <DownloadSection />
       <Footer downloadUrl={verifiedInvoiceUrl} />
     </div>

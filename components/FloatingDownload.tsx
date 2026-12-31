@@ -118,25 +118,20 @@ export function FloatingDownload() {
     let bottomObserver: IntersectionObserver | null = null;
 
     if (typeof IntersectionObserver !== 'undefined') {
-      const heroCtaNodes = Array.from(document.querySelectorAll<HTMLElement>('[data-hero-cta="true"]'));
-      if (heroCtaNodes.length > 0) {
-        const visibleSet = new Set<Element>();
-        heroObserver = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              const rect = entry.boundingClientRect;
-              const isRendered = rect.width > 0 && rect.height > 0;
-              if (entry.isIntersecting && isRendered) {
-                visibleSet.add(entry.target);
-              } else {
-                visibleSet.delete(entry.target);
-              }
-            });
-            setIsHeroCtaIntersecting(visibleSet.size > 0);
-          },
-          { threshold: 0.05 }
-        );
-        heroCtaNodes.forEach((node) => heroObserver?.observe(node));
+      // The reduced-motion fallback can replace the dial after hydration.
+      const findDial = () => document.querySelector<HTMLElement>('[data-hero-cta="true"]');
+      const dial = findDial();
+      if (dial) {
+        heroObserver = new IntersectionObserver(([entry], observer) => {
+          if (!entry.target.isConnected) {
+            observer.unobserve(entry.target);
+            const replacement = findDial();
+            if (replacement) observer.observe(replacement);
+            return;
+          }
+          setIsHeroCtaIntersecting(entry.isIntersecting);
+        }, { threshold: 0.05 });
+        heroObserver.observe(dial);
       }
 
       const storeEl = document.getElementById('store-download');

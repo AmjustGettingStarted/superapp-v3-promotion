@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 420" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="blade" x1="1" y1="0" x2=".04" y2=".8">
+      <stop stop-color="#c9e2ff"/>
+      <stop offset=".32" stop-color="#8692ff"/>
+      <stop offset=".68" stop-color="#7642ff"/>
+      <stop offset="1" stop-color="#c2a3ff" stop-opacity=".25"/>
+    </linearGradient>
+    <linearGradient id="veil" x1=".5" y1="1" x2=".3" y2=".1">
+      <stop stop-color="white" stop-opacity=".95"/>
+      <stop offset=".65" stop-color="#afa3ff" stop-opacity=".33"/>
+      <stop offset="1" stop-color="white" stop-opacity=".1"/>
+    </linearGradient>
+  </defs>
+  <path d="M-12 361 121 37Q140 2 171 2H333Q382 2 366 50L262 415H-12Z" fill="url(#veil)" stroke="#fff" stroke-width="2"/>
+  <path d="M38 410 130 162Q142 123 188 102L449 9Q502 -13 474 55L344 409Z" fill="url(#blade)" stroke="#fff" stroke-width="2"/>
+  <path d="M-10 415 87 187Q103 145 154 128L321 60 258 413Z" fill="url(#veil)" stroke="#ffffff80"/>
+</svg>

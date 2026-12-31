@@ -15,13 +15,12 @@ export function PhoneFrame({
   priority = false,
 }: PhoneFrameProps) {
   return (
-    <div className={`relative select-none aspect-[928/2092] ${className}`}>
+    <div className={`relative select-none aspect-[1007/2092] ${className}`}>
       <Image
         src={screenImage}
         alt={alt}
         fill
-        quality={80}
-        sizes="(max-width: 640px) 58vw, (max-width: 1024px) 240px, 280px"
+        unoptimized
         priority={priority}
         loading={priority ? 'eager' : 'lazy'}
         className="object-contain"

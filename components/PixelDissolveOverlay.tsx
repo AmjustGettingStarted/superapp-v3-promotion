@@ -257,8 +257,8 @@ export function PixelDissolveOverlay({
     const uEdgeDarkLoc = gl.getUniformLocation(program, 'uEdgeDark');
     const uEdgeBrightLoc = gl.getUniformLocation(program, 'uEdgeBright');
 
-    // Deep Indigo (#160E35), Royal Purple (#4820A8), Electric Violet (#7139ED)
-    gl.uniform3f(uBaseColorLoc, 0.0863, 0.0549, 0.2078);
+    // Ice Lavender (#F5F1FF), Royal Purple (#4820A8), Electric Violet (#7139ED)
+    gl.uniform3f(uBaseColorLoc, 245 / 255, 241 / 255, 1);
     gl.uniform3f(uEdgeDarkLoc, 0.2824, 0.1255, 0.6588);
     gl.uniform3f(uEdgeBrightLoc, 0.4431, 0.2235, 0.9294);
     gl.uniform2f(uOriginLoc, origin.x, origin.y);
@@ -298,7 +298,7 @@ export function PixelDissolveOverlay({
 
     rafId = requestAnimationFrame(renderFrame);
 
-    // Phase 1: Quick fade to opaque indigo veil (~130ms), switch Features underneath, then dissolve outward
+    // Phase 1: Quick fade to opaque ice lavender veil (~130ms), switch Features underneath, then dissolve outward
     const fadeRaf = requestAnimationFrame(() => setCanvasOpacity(1));
     let dissolveAnim: { stop: () => void } | null = null;
 

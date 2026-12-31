@@ -52,24 +52,24 @@ export function StoreCtaPills() {
     id: 'apple',
     href: APP_STORE_URL,
     ariaLabel: `Download ${APP_NAME} on the App Store`,
-    eyebrow: 'DOWNLOAD ON THE',
+    eyebrow: 'Download on the',
     title: 'App Store',
-    icon: <AppleStoreIcon className="w-5 h-5 shrink-0" />,
+    icon: <AppleStoreIcon className="size-[1.65em] shrink-0" />,
   };
 
   const playPill = {
     id: 'play',
     href: PLAY_STORE_URL,
     ariaLabel: `Get ${APP_NAME} on Google Play`,
-    eyebrow: 'GET IT ON',
+    eyebrow: 'Get it on',
     title: 'Google Play',
-    icon: <GooglePlayTriangleIcon className="w-5 h-5 shrink-0" />,
+    icon: <GooglePlayTriangleIcon className="size-[1.65em] shrink-0" />,
   };
 
   const orderedPills = os === 'android' ? [playPill, applePill] : [applePill, playPill];
 
   return (
-    <div className="mt-4 md:mt-5 grid grid-cols-2 max-[359px]:grid-cols-1 gap-2.5 sm:gap-3 w-full md:flex md:flex-wrap md:w-auto md:justify-start">
+    <div className="mt-[1.2em] grid grid-cols-2 max-[349px]:grid-cols-1 gap-[0.75em] w-full max-w-[23em]">
       {orderedPills.map((pill) => (
         <a
           key={pill.id}
@@ -77,14 +77,14 @@ export function StoreCtaPills() {
           target={pill.href === '#' ? undefined : '_blank'}
           rel={pill.href === '#' ? undefined : 'noopener noreferrer'}
           aria-label={pill.ariaLabel}
-          className="inline-flex items-center justify-center gap-2.5 min-h-[48px] h-12 rounded-full px-4 sm:px-5 py-2 bg-indigo text-on-dark hover:bg-royal first:bg-primary first:text-on-primary first:hover:bg-primary-hover transition-transform duration-150 active:scale-[0.98] motion-reduce:transition-none whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="inline-flex items-center justify-center gap-[0.5em] min-h-12 h-[3.4em] rounded-full bg-indigo text-white hover:bg-[#241854] transition-transform duration-150 active:scale-[0.98] motion-reduce:transition-none whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {pill.icon}
           <span className="flex flex-col text-left leading-none gap-0.5">
-            <span className="text-[9px] font-medium uppercase tracking-wider whitespace-nowrap">
+            <span className="text-[0.72em] whitespace-nowrap">
               {pill.eyebrow}
             </span>
-            <span className="text-sm font-medium tracking-tight whitespace-nowrap">
+            <span className="text-[1.04em] font-medium tracking-tight whitespace-nowrap">
               {pill.title}
             </span>
           </span>

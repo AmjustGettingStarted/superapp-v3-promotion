@@ -133,16 +133,17 @@ export const content = {
   },
   downloadBlock: {
     eyebrow: 'Get the app',
-    heading: 'Your pass to the Kalyani Super App',
+    heading: 'Your pass to the Kalyani',
+    headingAccent: 'Super App',
     validLabel: 'Valid on iPhone and Android',
     ticketHeading: 'Install in under a minute',
     closer:
       'Your one app for Arena, Nexa and TrueValue — explore cars, book services, get offers, and manage your ownership with ease.',
-    stepChips: ['1 Download', '2 Sign in', '3 Book'] as const,
+    stepChips: ['Download', 'Sign in', 'Book'] as const,
     compatibilityLabel: 'Works on iPhone and Android',
     qrLabel: 'Scan to download',
     qrHint: 'Get the app instantly on your phone.',
-    screenImage: '/assets/screens/store-mock.png',
+    screenImage: '/assets/screens/store-phones.webp',
   },
   footer: {
     tagline: 'Arena, Nexa & TrueValue in one app. Simplifying every mile with Kalyani Motors.',

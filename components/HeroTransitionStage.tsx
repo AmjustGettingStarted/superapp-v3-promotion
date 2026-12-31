@@ -1,8 +1,9 @@
 'use client';
 
+import './HeroTransitionStage.css';
 import React, { useRef, useState, useEffect } from 'react';
 import { motion, useTransform, type MotionValue } from 'motion/react';
-import { Power } from 'lucide-react';
+import { ArrowRight, Power } from 'lucide-react';
 import { PhoneFrame } from './PhoneFrame';
 import { TopBar } from './TopBar';
 import { ChapterCards } from './ChapterCards';
@@ -22,31 +23,52 @@ interface HeroTransitionStageProps {
   onDissolveComplete?: () => void;
 }
 
-function StaticHeroCards({ className = '' }: { className?: string }) {
-  const cards = content.hero.staticCards;
+function StaticHeroCards() {
   return (
-    <div aria-hidden="true" className={`pointer-events-none select-none ${className}`}>
-      <div className="absolute left-0 top-2 sm:top-4 z-30 bg-surface/95 backdrop-blur-xl border border-hairline rounded-[16px] px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 max-w-[126px] sm:max-w-[168px]">
-        <span className="w-2 h-2 rounded-full bg-royal shrink-0" />
-        <span className="text-[11px] sm:text-xs font-medium text-foreground leading-tight">
-          {cards[0]}
-        </span>
-      </div>
-
-      <div className="absolute right-0 top-[44%] -translate-y-1/2 z-30 bg-surface/95 backdrop-blur-xl border border-hairline rounded-[16px] px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 max-w-[122px] sm:max-w-[164px]">
-        <span className="w-2 h-2 rounded-full bg-violet shrink-0" />
-        <span className="text-[11px] sm:text-xs font-medium text-foreground leading-tight">
-          {cards[1]}
-        </span>
-      </div>
-
-      <div className="absolute left-0 bottom-2 sm:bottom-5 z-30 bg-surface/95 backdrop-blur-xl border border-hairline rounded-[16px] px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 max-w-[120px] sm:max-w-[160px]">
-        <span className="w-2 h-2 rounded-full bg-lavender shrink-0" />
-        <span className="text-[11px] sm:text-xs font-medium text-foreground leading-tight">
-          {cards[2]}
-        </span>
-      </div>
+    <div aria-hidden="true" className="hero-status">
+      {content.hero.staticCards.map((label) => (
+        <span key={label}>{label}</span>
+      ))}
     </div>
+  );
+}
+
+function HeroContent(props: PushToStartButtonProps) {
+  return (
+    <>
+      <TopBar />
+      <div className="hero-layout">
+        <div className="hero-copy">
+          <h1>
+            Kalyani Motors{' '}
+            <span>
+              Super App Pro
+              <svg aria-hidden="true" viewBox="0 0 72 60">
+                <path fill="var(--lavender)" d="M0 60 26 30 72 0 35 36Z" />
+                <path fill="var(--violet)" d="M0 60 26 30 72 0Z" />
+              </svg>
+            </span>
+          </h1>
+          <p>{content.hero.supportingLine}</p>
+        </div>
+        <div className="hero-stage">
+          <div className="hero-scene">
+            <div aria-hidden="true" className="hero-glass" />
+            <div aria-hidden="true" className="hero-podium" />
+            <PhoneFrame
+              screenImage="/assets/screens/img3.png"
+              alt={content.hero.headline}
+              priority
+              className="hero-phone"
+            />
+            <StaticHeroCards />
+          </div>
+        </div>
+        <div className="hero-controls">
+          <PushToStartControl {...props} />
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -55,7 +77,6 @@ interface PushToStartButtonProps {
   isBeamActive: boolean;
   prefersReducedMotion: boolean;
   tabIndex?: number;
-  buttonId?: string;
 }
 
 function PushToStartControl({
@@ -63,7 +84,6 @@ function PushToStartControl({
   isBeamActive,
   prefersReducedMotion,
   tabIndex = 0,
-  buttonId,
 }: PushToStartButtonProps) {
   const [isPressed, setIsPressed] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -98,7 +118,7 @@ function PushToStartControl({
 
   return (
     <div className="flex flex-col items-center">
-      <div className="relative w-[132px] h-[132px] flex items-center justify-center">
+      <div className="relative hero-dial flex items-center justify-center">
         {/* Tick ring + rotating beam SVG (solid colour only) */}
         <svg
           viewBox="0 0 132 132"
@@ -110,7 +130,7 @@ function PushToStartControl({
             cy="66"
             r="60"
             fill="none"
-            stroke="var(--lavender)"
+            stroke="var(--royal)"
             strokeWidth="6"
             strokeDasharray="1.4 4.88"
           />
@@ -135,13 +155,13 @@ function PushToStartControl({
 
         <button
           ref={buttonRef}
-          id={buttonId}
+          id="hero-get-app-cta"
           data-hero-cta="true"
           type="button"
           onClick={handleClick}
           tabIndex={tabIndex}
           aria-label={content.hero.startAriaLabel}
-          className={`relative z-10 w-[104px] h-[104px] rounded-full bg-primary hover:bg-primary-hover text-on-primary flex flex-col items-center justify-center gap-1 transition-transform duration-150 cursor-pointer pointer-events-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-dark focus-visible:ring-offset-2 focus-visible:ring-offset-indigo ${
+          className={`relative z-10 size-[79%] rounded-full hero-start hover:brightness-105 text-on-primary flex flex-col items-center justify-center gap-1 transition-transform duration-150 cursor-pointer pointer-events-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
             isPressed ? 'scale-92' : 'active:scale-95'
           }`}
         >
@@ -152,7 +172,7 @@ function PushToStartControl({
         </button>
       </div>
 
-      <span className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-dark select-none">
+      <span className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-secondary select-none">
         {content.hero.pushToStartLabel}
       </span>
 
@@ -160,9 +180,10 @@ function PushToStartControl({
         type="button"
         onClick={triggerDownloadPopover}
         tabIndex={tabIndex}
-        className="inline-flex min-h-[44px] items-center px-3 text-sm font-medium text-lavender underline underline-offset-4 hover:text-surface cursor-pointer pointer-events-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-dark focus-visible:ring-offset-2 focus-visible:ring-offset-indigo rounded-lg"
+        className="inline-flex min-h-[44px] items-center px-3 text-sm font-medium text-royal gap-1.5 hover:text-primary cursor-pointer pointer-events-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-lg"
       >
-        {content.hero.downloadLinkLabel}
+        <span className="underline underline-offset-4">{content.hero.downloadLinkLabel}</span>
+        <ArrowRight aria-hidden="true" className="size-[1.2em]" />
       </button>
     </div>
   );
@@ -218,7 +239,7 @@ export function HeroTransitionStage({
 
   const isHeroFeaturesAnimating = isAnimating && activePage <= 1;
 
-  // Reduced-motion fallback: stacked Indigo Hero + Ice Lavender Chapter Cards (normal scroll)
+  // Reduced-motion fallback: stacked studio hero + Ice Lavender Chapter Cards (normal scroll)
   if (prefersReducedMotion) {
     return (
       <>
@@ -226,69 +247,13 @@ export function HeroTransitionStage({
           ref={heroSectionRef}
           id="hero"
           aria-label={content.hero.headline}
-          className="relative w-full min-h-[100svh] bg-indigo text-on-dark flex flex-col justify-between overflow-hidden"
+          className="hero-backdrop relative flex h-[100svh] flex-col overflow-hidden"
         >
-          <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
-            <defs>
-              <pattern id="rm-hero-dots" width="24" height="24" patternUnits="userSpaceOnUse">
-                <circle cx="2" cy="2" r="1" fill="var(--lavender)" fillOpacity="0.1" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#rm-hero-dots)" />
-          </svg>
-
-          <TopBar />
-
-          <div className="relative z-10 w-full max-w-[1200px] mx-auto px-5 sm:px-8 pt-4 pb-6 flex-1 grid grid-cols-1 md:grid-cols-12 items-center gap-6">
-            <div className="md:col-span-5 lg:col-span-6 flex flex-col items-start text-left">
-              <h1 className="text-[36px] sm:text-[46px] lg:text-[58px] font-[460] text-on-dark tracking-[-0.028em] leading-[1.0] max-w-lg">
-                {content.hero.headline}
-              </h1>
-              <p className="mt-3 text-base text-muted-dark max-w-md leading-[1.45]">
-                {content.hero.supportingLine}
-              </p>
-
-              <div className="mt-6 hidden md:block">
-                <PushToStartControl
-                  buttonId="hero-get-app-cta-desktop"
-                  onPress={() =>
-                    document.getElementById('features')?.scrollIntoView({ behavior: 'auto' })
-                  }
-                  isBeamActive={false}
-                  prefersReducedMotion
-                />
-              </div>
-            </div>
-
-            <div className="md:col-span-7 lg:col-span-6 relative flex items-center justify-center py-2">
-              <div className="relative w-full max-w-[374px] sm:max-w-[420px] md:max-w-[460px] h-[250px] sm:h-[320px] md:h-[400px] flex items-end justify-center">
-                <div
-                  aria-hidden="true"
-                  className="w-[176px] sm:w-[210px] md:w-[240px] lg:w-[286px] h-[94%] rounded-t-full bg-lavender"
-                />
-                <div className="absolute bottom-0 h-[88%] md:h-[86%] aspect-[928/2092]">
-                  <PhoneFrame
-                    screenImage="/assets/screens/img3.png"
-                    alt={content.hero.headline}
-                    priority
-                    className="h-full w-full"
-                  />
-                </div>
-                <StaticHeroCards className="absolute inset-0" />
-              </div>
-            </div>
-
-            <div className="md:hidden flex justify-center pb-2">
-              <PushToStartControl
-                buttonId="hero-get-app-cta-mobile"
-                onPress={() =>
-                  document.getElementById('features')?.scrollIntoView({ behavior: 'auto' })
-                }
-                isBeamActive={false}
-                prefersReducedMotion
-              />
-            </div>
-          </div>
+          <HeroContent
+            onPress={() => document.getElementById('features')?.scrollIntoView({ behavior: 'auto' })}
+            isBeamActive={false}
+            prefersReducedMotion
+          />
         </section>
 
         <section
@@ -321,31 +286,20 @@ export function HeroTransitionStage({
       id="hero"
       className={
         activeView === 'hero'
-          ? 'relative w-full h-[100svh] min-h-[100svh] overflow-hidden bg-indigo select-none'
+          ? 'relative w-full h-[100svh] min-h-[100svh] overflow-hidden bg-background select-none'
           : 'relative w-full min-h-[100svh] overflow-x-clip bg-background'
       }
       aria-label={content.hero.headline}
     >
-      {/* Layer 1: Flat Indigo Hero Surface + Fine SVG Dot Grid */}
       <motion.div
         style={{
           scale: heroBgScale,
           opacity: heroBgOpacity,
           willChange: isHeroFeaturesAnimating ? 'transform, opacity' : 'auto',
         }}
-        className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden bg-indigo"
-      >
-        <svg aria-hidden="true" className="h-full w-full">
-          <defs>
-            <pattern id="hero-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1" fill="var(--lavender)" fillOpacity="0.1" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#hero-dot-grid)" />
-        </svg>
-      </motion.div>
+        className="hero-backdrop absolute inset-0 pointer-events-none"
+      />
 
-      {/* Layer 2: Non-Sticky Hero Header + Copy + Lavender Arch + Hero Phone + Cards + Push-to-Start */}
       <motion.div
         style={{
           opacity: heroContentOpacity,
@@ -357,67 +311,12 @@ export function HeroTransitionStage({
         inert={activeView !== 'hero' ? true : undefined}
         className="absolute inset-0 z-20 w-full h-[100svh] flex flex-col justify-between"
       >
-        <TopBar />
-
-        <div className="w-full max-w-[1200px] mx-auto px-3 sm:px-8 pt-2 pb-4 sm:pb-6 flex-1 min-h-0 flex flex-col md:grid md:grid-cols-12 md:items-center md:gap-6 lg:gap-8">
-          {/* Copy + Desktop Push-to-Start */}
-          <div className="md:col-span-5 lg:col-span-6 px-2 sm:px-0 flex flex-col items-start text-left shrink-0">
-            <h1 className="text-[34px] sm:text-[42px] lg:text-[58px] font-[460] text-on-dark tracking-[-0.028em] leading-[1.0] max-w-lg">
-              {content.hero.headline}
-            </h1>
-            <p className="mt-2 sm:mt-3 text-[15px] sm:text-base text-muted-dark max-w-md leading-[1.4]">
-              {content.hero.supportingLine}
-            </p>
-
-            {/* Desktop Thumb Action */}
-            <div className="hidden md:flex mt-6">
-              <PushToStartControl
-                buttonId="hero-get-app-cta-desktop"
-                onPress={(origin) => onStartFeatures?.(origin)}
-                isBeamActive={isHeroVisible && activeView === 'hero' && !isDissolving}
-                prefersReducedMotion={prefersReducedMotion}
-                tabIndex={activeView === 'hero' ? 0 : -1}
-              />
-            </div>
-          </div>
-
-          {/* Middle Arch + Hero Phone + 3 Static Flat Cards */}
-          <div className="md:col-span-7 lg:col-span-6 relative flex-1 min-h-0 w-full flex items-center justify-center my-2 md:my-0 md:h-[420px] lg:h-[480px]">
-            <div className="relative w-full max-w-[374px] sm:max-w-[420px] md:max-w-[460px] lg:max-w-[500px] h-full max-h-[290px] md:max-h-[440px] flex items-end justify-center">
-              <div
-                aria-hidden="true"
-                className="hidden md:block absolute left-1/2 -translate-x-1/2 top-4 w-[240px] lg:w-[290px] h-[340px] lg:h-[395px] rounded-[16px] border border-lavender/25"
-              />
-
-              <div
-                aria-hidden="true"
-                className="w-[176px] sm:w-[210px] md:w-[240px] lg:w-[286px] h-[94%] rounded-t-full bg-lavender"
-              />
-
-              <div className="absolute bottom-0 h-[88%] md:h-[86%] aspect-[928/2092] pointer-events-none">
-                <PhoneFrame
-                  screenImage="/assets/screens/img3.png"
-                  alt={content.hero.headline}
-                  priority
-                  className="h-full w-full"
-                />
-              </div>
-
-              <StaticHeroCards className="absolute inset-0" />
-            </div>
-          </div>
-
-          {/* Mobile Thumb Zone */}
-          <div className="md:hidden shrink-0 flex justify-center pt-1 pb-1">
-            <PushToStartControl
-              buttonId="hero-get-app-cta-mobile"
-              onPress={(origin) => onStartFeatures?.(origin)}
-              isBeamActive={isHeroVisible && activeView === 'hero' && !isDissolving}
-              prefersReducedMotion={prefersReducedMotion}
-              tabIndex={activeView === 'hero' ? 0 : -1}
-            />
-          </div>
-        </div>
+        <HeroContent
+          onPress={(origin) => onStartFeatures?.(origin)}
+          isBeamActive={isHeroVisible && activeView === 'hero' && !isDissolving}
+          prefersReducedMotion={false}
+          tabIndex={activeView === 'hero' ? 0 : -1}
+        />
       </motion.div>
 
       {/* Layer 3: Expanding Ice Lavender Features Surface (transform + opacity only) */}

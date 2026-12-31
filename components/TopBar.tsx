@@ -91,21 +91,21 @@ export function TopBar() {
   }, []);
 
   return (
-    <header className="relative z-30 w-full bg-indigo border-b border-lavender/25">
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-3.5 md:py-4 flex items-center justify-between gap-3">
+    <header className="relative z-30 w-full shrink-0 bg-transparent border-b border-foreground/8">
+      <div className="max-w-[1512px] mx-auto w-[87%] md:w-[87%] py-2 md:py-[min(1.5vw,24px)] flex items-center justify-between gap-3">
         <Link
           href="/"
           aria-label={`${APP_NAME} home`}
-          className="flex items-center min-h-[44px] shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-dark focus-visible:ring-offset-2 focus-visible:ring-offset-indigo rounded-lg"
+          className="flex items-center min-h-[44px] shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-lg"
         >
-          <div className="relative h-7 sm:h-9 w-24 sm:w-32 md:w-36">
+          <div className="relative h-9 w-20 sm:h-11 sm:w-28 md:w-32">
             <Image
-              src="/assets/logos/kalyani-motors-white.png"
+              src="/assets/logos/kalyani-motors.png"
               alt="Kalyani Motors"
               fill
               priority
               className="object-contain object-left"
-              sizes="(max-width: 640px) 96px, 144px"
+              sizes="(max-width: 640px) 96px, 184px"
             />
           </div>
         </Link>
@@ -123,7 +123,7 @@ export function TopBar() {
               onClick={() => setIsOpen((prev) => !prev)}
               aria-expanded={isOpen}
               aria-haspopup="true"
-              className="hidden md:inline-flex items-center justify-center gap-2 px-4 min-h-[44px] text-sm font-medium tracking-tight text-on-primary bg-primary hover:bg-primary-hover rounded-full transition-transform duration-150 active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-dark focus-visible:ring-offset-2 focus-visible:ring-offset-indigo"
+              className="hidden md:inline-flex items-center justify-center gap-2.5 px-5 lg:px-6 min-h-[44px] lg:min-h-[52px] text-sm font-medium tracking-tight text-on-primary bg-linear-to-r from-primary to-[#5B35D5] shadow-[0_8px_20px_-6px_rgba(113,57,237,0.5)] hover:brightness-95 rounded-full transition-transform duration-150 active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <Smartphone className="w-3.5 h-3.5 text-on-primary shrink-0" aria-hidden="true" />
               <span>Get App</span>
@@ -196,20 +196,20 @@ export function TopBar() {
             </AnimatePresence>
           </div>
 
-          <div className="hidden md:block h-5 w-px bg-lavender/40" aria-hidden="true" />
+          <div className="h-5 md:h-7 w-px bg-foreground/15" aria-hidden="true" />
 
           <div className="flex flex-col items-end shrink-0">
-            <div className="relative h-4 sm:h-5 w-24 sm:w-32 md:w-36">
+            <div className="relative h-4 w-24 sm:h-5 sm:w-32 md:w-[min(13vw,184px)] md:min-w-32">
               <Image
-                src="/assets/logos/maruti-suzuki-white.png"
+                src="/assets/logos/maruti-suzuki.png"
                 alt="Maruti Suzuki"
                 fill
                 priority
                 className="object-contain object-right"
-                sizes="(max-width: 640px) 96px, 144px"
+                sizes="(max-width: 640px) 96px, 184px"
               />
             </div>
-            <span className="mt-0.5 text-[9px] sm:text-[10px] font-medium tracking-[0.06em] uppercase text-on-dark leading-none">
+            <span className="mt-0.5 text-[8px] sm:text-[10px] lg:text-[12px] font-medium tracking-[0.06em] uppercase text-foreground leading-none">
               Authorised Dealer
             </span>
           </div>
