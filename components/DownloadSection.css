@@ -1,0 +1,148 @@
+.download-section {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: clamp(44px, 4.65vw, 75px) 4.5% clamp(58px, 5.3vw, 85px);
+  color: var(--foreground);
+  background:
+    radial-gradient(ellipse at 103% 19%, #7139ed70, transparent 29%),
+    radial-gradient(ellipse at 85% 90%, #7139ed50, transparent 34%),
+    radial-gradient(ellipse at 0% 86%, #a78bfa91, transparent 28%),
+    radial-gradient(ellipse at 36% -12%, #a78bfa4d, transparent 37%),
+    radial-gradient(ellipse at 4% 0%, white, transparent 55%),
+    var(--ice);
+}
+
+.download-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.download-backdrop::before,
+.download-backdrop::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  width: min(56vw, 900px);
+  aspect-ratio: 3;
+  background: url('/assets/download-ribbon.png') center / contain no-repeat;
+  pointer-events: none;
+  user-select: none;
+}
+
+.download-backdrop::before {
+  top: 0;
+  right: 0;
+  transform: translate(51%, -77%) rotate(-20deg);
+}
+
+.download-backdrop::after {
+  bottom: 0;
+  left: 0;
+  transform: translate(-61%, 35%) rotate(24deg);
+}
+
+.download-card {
+  position: relative;
+  display: grid;
+  margin-top: min(68vw, 340px);
+  font-size: 14px;
+  background: linear-gradient(to bottom right, #ffffffd9, #f5f1ffcc, #ede6ffbf);
+  backdrop-filter: blur(24px);
+  border: 1px solid #fffc;
+  border-radius: 24px;
+  box-shadow: 0 24px 60px -15px rgb(72 32 168 / 16%);
+}
+
+.download-artwork {
+  position: absolute;
+  z-index: 20;
+  width: min(78%, 310px);
+  aspect-ratio: 1.13;
+  left: 50%;
+  bottom: calc(100% - 18px);
+  transform: translateX(-50%);
+  user-select: none;
+  pointer-events: none;
+}
+
+.download-artwork::before {
+  content: '';
+  position: absolute;
+  inset: 81% -3% -6%;
+  background: radial-gradient(ellipse, #4820a85c, #7139ed24 45%, transparent 70%);
+  filter: blur(7px);
+  transform: rotate(-5deg);
+}
+
+.download-stub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  padding: 1.35em 1em;
+  border-top: 1px solid #160e3514;
+}
+
+.download-body {
+  grid-row: 1;
+  padding: 2.35em 1.1em 1.5em;
+}
+
+.download-caption {
+  font-size: max(12px, 0.81em);
+  line-height: 1.35;
+  color: var(--secondary);
+}
+
+.download-caption:last-child {
+  margin-top: 1em;
+}
+
+@media (min-width: 48rem) {
+  .download-card {
+    margin-top: min(2.9vw, 47px);
+    grid-template-columns: 21% 47% 32%;
+    font-size: clamp(13px, 1.29vw, 20.6px);
+  }
+
+  .download-stub {
+    flex-direction: column;
+    padding: 1em 0;
+    text-align: center;
+    border: none;
+  }
+
+  .download-body {
+    grid-column: 2;
+    padding: 1.5em 1.25em;
+    border-left: 1px solid #160e3514;
+  }
+
+  .download-artwork {
+    width: 32%;
+    left: auto;
+    right: -1%;
+    bottom: 50%;
+    transform: translateY(42%);
+  }
+}
+
+@media (min-width: 64rem) {
+  .download-card {
+    grid-template-columns: 22.3% 42% 35.7%;
+  }
+
+  .download-body {
+    padding-inline: 1.8em 1.35em;
+  }
+
+  .download-artwork {
+    width: 33%;
+    right: 1.5%;
+    bottom: 14%;
+    transform: none;
+  }
+}

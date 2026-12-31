@@ -2,8 +2,9 @@
 
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
-import { X, CheckCircle2 } from 'lucide-react';
-import { APP_NAME, QR_IMAGE_SRC, siteConfig } from '@/lib/siteConfig';
+import { Check, Clock, Download, X } from 'lucide-react';
+import { Button as MovingBorderButton } from '@/components/ui/moving-border';
+import { APP_NAME, QR_IMAGE_SRC, content, siteConfig } from '@/lib/siteConfig';
 
 function ModalAppleIcon({ className = 'w-5 h-5' }: { className?: string }) {
   return (
@@ -26,11 +27,6 @@ function ModalGooglePlayIcon({ className = 'w-5 h-5' }: { className?: string }) 
 
 type Platform = 'ios' | 'android' | 'other';
 
-const STORES = {
-  apple: { name: 'App Store', label: 'Download on the', url: siteConfig.APP_STORE_URL, Icon: ModalAppleIcon },
-  play: { name: 'Google Play', label: 'Get it on', url: siteConfig.PLAY_STORE_URL, Icon: ModalGooglePlayIcon },
-} as const;
-
 const extProps = (url: string) =>
   url === '#' ? {} : { target: '_blank', rel: 'noopener noreferrer' };
 
@@ -39,7 +35,7 @@ interface InvoicePopupProps {
   customerName?: string;
 }
 
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 function getClientPlatform(): Platform {
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
   if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
@@ -51,6 +47,10 @@ export function InvoicePopup({ invoiceUrl }: InvoicePopupProps) {
   const [isOpen, setIsOpen] = useState(true);
   const platform = useSyncExternalStore<Platform>(emptySubscribe, getClientPlatform, () => 'other');
   const modalRef = useRef<HTMLDivElement>(null);
+
+  const handleClose = useCallback(() => {
+    setIsOpen(false);
+  }, []);
 
   const triggerDownload = useCallback(() => {
     try {
@@ -67,20 +67,18 @@ export function InvoicePopup({ invoiceUrl }: InvoicePopupProps) {
     }
   }, [invoiceUrl]);
 
-  const handleCloseAndDownload = useCallback(() => {
-    setIsOpen(false);
-    setTimeout(triggerDownload, 100);
-  }, [triggerDownload]);
-
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
+      document.documentElement.dataset.popupOpen = '';
       modalRef.current?.focus({ preventScroll: true });
     } else {
       document.body.style.overflow = '';
+      delete document.documentElement.dataset.popupOpen;
     }
     return () => {
       document.body.style.overflow = '';
+      delete document.documentElement.dataset.popupOpen;
     };
   }, [isOpen]);
 
@@ -89,7 +87,7 @@ export function InvoicePopup({ invoiceUrl }: InvoicePopupProps) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        handleCloseAndDownload();
+        handleClose();
         return;
       }
       if (e.key === 'Tab' && modalRef.current) {
@@ -110,142 +108,192 @@ export function InvoicePopup({ invoiceUrl }: InvoicePopupProps) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, handleCloseAndDownload]);
+  }, [isOpen, handleClose]);
 
   if (!isOpen) return null;
 
-  const order = platform === 'ios' ? ['apple', 'play'] : platform === 'android' ? ['play', 'apple'] : ['apple', 'play'];
-  const primary = STORES[order[0] as 'apple' | 'play'];
-  const secondary = STORES[order[1] as 'apple' | 'play'];
+  const copy = content.invoicePopup;
+  const stores = {
+    apple: {
+      name: copy.appStoreName,
+      label: copy.appStoreLabel,
+      url: siteConfig.APP_STORE_URL,
+      Icon: ModalAppleIcon,
+    },
+    play: {
+      name: copy.playStoreName,
+      label: copy.playStoreLabel,
+      url: siteConfig.PLAY_STORE_URL,
+      Icon: ModalGooglePlayIcon,
+    },
+  };
+  const order = platform === 'android' ? ['play', 'apple'] : ['apple', 'play'];
+  const primary = stores[order[0] as 'apple' | 'play'];
+  const secondary = stores[order[1] as 'apple' | 'play'];
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-headline"
-      className="fixed inset-0 z-[100] overflow-y-auto bg-black/70 animate-in fade-in duration-200"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-indigo/60 backdrop-blur-xl px-4"
       style={{
         paddingTop: 'max(16px, env(safe-area-inset-top))',
         paddingBottom: 'max(16px, env(safe-area-inset-bottom))',
       }}
     >
-      <div className="flex min-h-full items-center justify-center px-4">
-        {/* ref covers card + close pill so the focus trap includes both */}
-        <div
-          ref={modalRef}
-          tabIndex={-1}
-          className="flex w-full max-w-[360px] flex-col items-center gap-4 focus:outline-none animate-in zoom-in-95 duration-200"
-        >
-          {/* Card: layered "pocket" */}
-          <div className="relative w-full">
-            {/* Hero card (sits behind the pocket) */}
-            <div className="relative z-0 mx-[7%] h-[240px] overflow-hidden rounded-[26px] bg-gradient-to-br from-[#F1ECFF] via-[#DDD1FF] to-[#BFA9FF] shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
-              <span className="absolute left-4 top-4 h-6 w-24">
-                <Image
-                  src="/assets/logos/kalyani-motors.png"
-                  alt="Kalyani Motors"
-                  fill
-                  className="object-contain object-left"
-                  sizes="96px"
-                  priority
-                />
+      {/* ref wraps BOTH the card and the standalone download pill (12px gap) */}
+      <div
+        ref={modalRef}
+        tabIndex={-1}
+        className="flex w-full max-w-[380px] flex-col items-center gap-3 overflow-y-auto overscroll-contain focus:outline-none"
+        style={{
+          maxHeight: 'calc(100dvh - max(32px, env(safe-area-inset-top) + env(safe-area-inset-bottom)))',
+        }}
+      >
+        {/* Card: flat layered "pocket" (lavender panel behind curved ice sheet) */}
+        <div className="relative w-full shrink-0">
+          {/* Back lavender panel */}
+          <div className="relative z-0 mx-[6%] h-[206px] overflow-hidden rounded-t-[24px] bg-lavender border-x border-t border-hairline">
+            <span className="absolute left-4 top-4 h-6 w-24">
+              <Image
+                src="/assets/logos/kalyani-motors.png"
+                alt="Kalyani Motors"
+                fill
+                className="object-contain object-left"
+                sizes="96px"
+                priority
+              />
+            </span>
+
+            {/* Top-right Close X (>=44px tap area, 36px light circle + indigo X) */}
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label={copy.closeLabel}
+              className="absolute right-2 top-2 z-20 flex h-11 w-11 items-center justify-center rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-background border border-hairline text-foreground hover:bg-hairline transition-colors">
+                <X className="h-4 w-4" aria-hidden="true" />
               </span>
-              <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-1 text-[10px] font-bold text-purple-800">
-                <CheckCircle2 className="h-3 w-3" />
-                Payment verified
-              </span>
+            </button>
 
-              {/* Phone anchored to the bottom, so the pocket hides its lower part */}
-              <div className="absolute bottom-0 left-1/2 h-[200px] w-[116px] -translate-x-1/2 overflow-hidden rounded-t-[22px] border border-white/70 shadow-[0_10px_30px_rgba(60,20,160,0.30)]">
-                <Image
-                  src="/assets/screens/img3.png"
-                  alt="Kalyani Motors app preview"
-                  fill
-                  className="object-cover object-top"
-                  sizes="116px"
-                  priority
-                />
-              </div>
-            </div>
-
-            {/* Pocket: side flaps + curved front + content */}
-            <div className="relative z-10 -mt-10 rounded-b-[28px] bg-white px-6 pb-6 pt-2 text-center shadow-[0_20px_60px_rgba(0,0,0,0.35)]">
-              <span aria-hidden="true" className="absolute -top-9 left-0 h-9 w-[22%] rounded-tl-[22px] bg-gradient-to-b from-[#E4D9FF] to-[#D3C2FF]" />
-              <span aria-hidden="true" className="absolute -top-9 right-0 h-9 w-[22%] rounded-tr-[22px] bg-gradient-to-b from-[#E4D9FF] to-[#D3C2FF]" />
-              <svg
-                className="absolute left-0 -top-[28px] h-8 w-full"
-                viewBox="0 0 360 32"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <path d="M0 32 C 100 4 260 4 360 32 Z" fill="#fff" />
-              </svg>
-
-              <h2
-                id="modal-headline"
-                className="text-[22px] font-extrabold leading-tight tracking-tight text-slate-900"
-              >
-                Get the Kalyani Motors Super App
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                Service history, bookings and invoices, all in one place.
-              </p>
-
-              {/* Primary store CTA */}
-              <a
-                href={primary.url}
-                {...extProps(primary.url)}
-                aria-label={`${primary.label} ${primary.name}`}
-                className="mt-5 flex min-h-[56px] w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-[#5B21D6] to-[#7B3FF2] px-5 text-white shadow-[0_8px_20px_rgba(91,33,214,0.30)] transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2"
-              >
-                <primary.Icon className="h-6 w-6 shrink-0" />
-                <span className="flex flex-col text-left leading-tight">
-                  <span className="text-[10px] font-medium tracking-wide opacity-80">{primary.label}</span>
-                  <span className="text-base font-semibold">{primary.name}</span>
-                </span>
-              </a>
-
-              <a
-                href={secondary.url}
-                {...extProps(secondary.url)}
-                className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-purple-700 underline underline-offset-4"
-              >
-                Also on {secondary.name}
-              </a>
-
-              {/* Desktop-only QR */}
-              <div className="mt-3 hidden items-center justify-center gap-3 border-t border-slate-100 pt-4 md:flex">
-                <div className="relative h-16 w-16 rounded-xl bg-slate-50 p-1.5">
-                  <Image
-                    src={QR_IMAGE_SRC}
-                    alt={`QR code to download ${APP_NAME}`}
-                    fill
-                    loading="lazy"
-                    className="object-contain p-1"
-                    sizes="64px"
-                  />
-                </div>
-                <span className="text-xs font-semibold text-slate-600">Scan to download</span>
-              </div>
+            {/* App screenshot peeking out of the pocket, kept below header row */}
+            <div className="absolute bottom-0 left-1/2 h-[142px] w-[92px] -translate-x-1/2 overflow-hidden rounded-t-[16px] border border-hairline bg-surface">
+              <Image
+                src="/assets/screens/img3.png"
+                alt="Kalyani Motors Super App preview"
+                fill
+                className="object-cover object-top"
+                sizes="92px"
+                priority
+              />
             </div>
           </div>
 
-          {/* Obvious exit: closes popup AND downloads the invoice */}
-          <button
-            type="button"
-            onClick={handleCloseAndDownload}
-            aria-label="Close and download invoice"
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-white/15 px-5 text-sm font-bold text-white transition-transform active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/25">
-              <X className="h-3.5 w-3.5" />
+          {/* Front pocket with flat curved top edge */}
+          <div className="relative z-10 -mt-8 rounded-b-[24px] bg-background border-x border-b border-hairline px-5 sm:px-6 pb-4 pt-3 text-left">
+            <span aria-hidden="true" className="absolute -top-8 left-0 h-8 w-[20%] rounded-tl-[20px] bg-lavender border-l border-hairline" />
+            <span aria-hidden="true" className="absolute -top-8 right-0 h-8 w-[20%] rounded-tr-[20px] bg-lavender border-r border-hairline" />
+            <svg
+              className="absolute left-0 -top-[26px] h-7 w-full"
+              viewBox="0 0 360 28"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path d="M0 28 C 100 2 260 2 360 28 Z" fill="var(--background)" />
+            </svg>
+
+            {/* Small status chip above headline */}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-download px-2.5 py-1 text-xs font-medium text-foreground">
+              <Check className="h-3.5 w-3.5 text-royal" aria-hidden="true" />
+              <span>{copy.verifiedChip}</span>
             </span>
-            Close &amp; Download Invoice
-          </button>
+
+            <h2
+              id="modal-headline"
+              style={{ textWrap: 'balance' }}
+              className="mt-2.5 text-[23px] font-[460] leading-[1.14] tracking-[-0.02em] text-foreground"
+            >
+              {copy.headline}
+            </h2>
+
+            {/* Urgency chip directly under headline */}
+            <div className="mt-2.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo px-3 py-1 text-[12.5px] font-medium text-lavender">
+                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{copy.urgencyChip}</span>
+              </span>
+            </div>
+
+            <p className="mt-2.5 text-sm leading-[1.45] text-secondary">
+              {copy.vaultPitch}
+            </p>
+
+            {/* Primary OS-matched CTA */}
+            <MovingBorderButton
+              as="a"
+              href={primary.url}
+              {...extProps(primary.url)}
+              aria-label={`${primary.label} ${primary.name}`}
+              borderRadius="1rem"
+              rx="16"
+              ry="16"
+              duration={3200}
+              containerClassName="mt-4 block h-14 w-full bg-royal p-[1.5px] transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              borderClassName="h-24 w-24 opacity-100"
+              className="gap-3 border-0 bg-primary hover:bg-primary-hover px-5 text-on-primary backdrop-blur-none"
+            >
+              <primary.Icon className="h-5 w-5 shrink-0" />
+              <span className="flex flex-col text-left leading-tight">
+                <span className="text-[10px] font-medium tracking-wide text-on-primary">
+                  {primary.label}
+                </span>
+                <span className="text-base font-semibold">{primary.name}</span>
+              </span>
+            </MovingBorderButton>
+
+            {/* "Also on {other store}" text link */}
+            <div className="mt-1 flex justify-center">
+              <a
+                href={secondary.url}
+                {...extProps(secondary.url)}
+                className="inline-flex min-h-[44px] items-center text-sm font-medium text-primary hover:underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-md px-2"
+              >
+                {copy.alsoOnPrefix} {secondary.name}
+              </a>
+            </div>
+
+            {/* Desktop-only QR */}
+            <div className="mt-2 hidden items-center justify-center gap-3 border-t border-hairline pt-3 md:flex">
+              <div className="relative h-16 w-16 rounded-[12px] bg-qr border border-hairline p-1.5 shrink-0">
+                <Image
+                  src={QR_IMAGE_SRC}
+                  alt={`QR code to download ${APP_NAME}`}
+                  fill
+                  loading="lazy"
+                  className="object-contain p-1"
+                  sizes="64px"
+                />
+              </div>
+              <span className="text-xs font-medium text-foreground">{copy.qrLabel}</span>
+            </div>
+          </div>
         </div>
+
+        {/* Standalone Download Invoice Pill below the card (downloads PDF, does not close) */}
+        <button
+          type="button"
+          onClick={triggerDownload}
+          aria-label={copy.downloadInvoiceAriaLabel}
+          className="inline-flex min-h-[48px] w-auto shrink-0 items-center gap-2.5 rounded-full bg-background border border-hairline px-5 text-sm font-medium text-foreground transition-[transform,opacity] duration-150 hover:opacity-95 active:scale-[0.98] motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-lavender text-foreground shrink-0">
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+          <span>{copy.downloadInvoiceLabel}</span>
+        </button>
       </div>
     </div>
   );
 }
-
-// Good

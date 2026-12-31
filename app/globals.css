@@ -2,80 +2,117 @@
 
 :root {
   --header-h: 4rem;
-  --background: #f6f7fb;
-  --foreground: #0f172a;
-  --brand-purple: #7e22ce;
-  --brand-purple-deep: #4c1d95;
-  --brand-purple-light: #a855f7;
-  --surface-light: #ffffff;
-  --surface-subtle: #f8fafc;
-  --surface-border: #e2e8f0;
-  --text-dark-primary: #0f172a;
-  --text-dark-secondary: #475569;
+  color-scheme: light;
+  --indigo: #160E35;
+  --royal: #4820A8;
+  --violet: #7139ED;
+  --lavender: #A78BFA;
+  --ice: #F5F1FF;
+  --background: var(--ice);
+  --foreground: var(--indigo);
+  --secondary: #524B6E;
+  --surface: #FFFFFF;
+  --download: #EDE6FF;
+  --hairline: #E5DEFA;
+  --divider: #D6CCF8;
+  --on-dark: var(--ice);
+  --muted-dark: #C4B5FD;
+  --comparison: #DDD4F8;
+  --primary: var(--violet);
+  --primary-hover: #5B28D1;
+  --on-primary: var(--surface);
+  --focus: var(--royal);
+  --focus-dark: var(--lavender);
+  --qr: var(--surface);
+  --beam: radial-gradient(var(--lavender) 40%, var(--violet) 65%, transparent 78%);
 }
 
 @theme inline {
+  --color-indigo: var(--indigo);
+  --color-royal: var(--royal);
+  --color-violet: var(--violet);
+  --color-lavender: var(--lavender);
+  --color-ice: var(--ice);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-brand-purple: var(--brand-purple);
-  --color-brand-purple-deep: var(--brand-purple-deep);
-  --color-brand-purple-light: var(--brand-purple-light);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-secondary: var(--secondary);
+  --color-surface: var(--surface);
+  --color-download: var(--download);
+  --color-hairline: var(--hairline);
+  --color-divider: var(--divider);
+  --color-on-dark: var(--on-dark);
+  --color-muted-dark: var(--muted-dark);
+  --color-comparison: var(--comparison);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-focus: var(--focus);
+  --color-focus-dark: var(--focus-dark);
+  --color-qr: var(--qr);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Base styles - light, clean, premium */
 html {
   scroll-behavior: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #f6f7fb;
-  color: #0f172a;
+  background-color: var(--background);
+  color: var(--foreground);
   height: auto;
   min-height: 100svh;
 }
 
 body {
-  background-color: #f6f7fb;
-  color: #0f172a;
+  background-color: var(--background);
+  color: var(--foreground);
   overflow-x: clip;
   width: 100%;
   height: auto;
   min-height: 100svh;
 }
 
-/* Explicit floating QR button keyframes */
-@keyframes qrFloat {
-  0%, 100% {
-    transform: translateY(0px);
+/* Push-to-start rotating beam (solid colour, transform only) */
+@keyframes beamRotate {
+  from {
+    transform: rotate(0deg);
   }
-  50% {
-    transform: translateY(-7px);
+
+  to {
+    transform: rotate(360deg);
   }
 }
 
-@keyframes qrRipple {
-  0% {
-    transform: scale(1);
-    opacity: 0.45;
-  }
-  100% {
-    transform: scale(1.65);
-    opacity: 0;
-  }
+.animate-beam {
+  animation: beamRotate 5s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
-/* Native smooth scrolling respects reduced motion */
+.animate-beam-paused {
+  animation-play-state: paused;
+}
+
+/* Pause hero beam while the invoice popup is open */
+html[data-popup-open] .animate-beam {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
   }
+
+  .animate-beam {
+    animation: none !important;
+  }
 }
 
-/* Utility to hide scrollbars */
+/* Utility to hide scrollbars on CSS scroll-snap carousels */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -85,13 +122,16 @@ body {
 ::-webkit-scrollbar {
   width: 8px;
 }
+
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: var(--background);
 }
+
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--primary);
   border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--royal);
 }

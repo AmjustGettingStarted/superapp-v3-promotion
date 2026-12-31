@@ -91,26 +91,27 @@ export function TopBar() {
   }, []);
 
   return (
-    <header className="relative z-30 w-full bg-transparent">
-      <div className="max-w-7xl mx-auto px-6 md:px-10 py-4 md:py-5 flex items-center justify-between gap-3">
+    <header className="relative z-30 w-full shrink-0 bg-transparent border-b border-foreground/8">
+      <div className="max-w-[1512px] mx-auto w-[87%] md:w-[87%] py-2 md:py-[min(1.5vw,24px)] flex items-center justify-between gap-3">
         <Link
           href="/"
           aria-label={`${APP_NAME} home`}
-          className="flex items-center transition-opacity hover:opacity-90 min-h-[44px] shrink-0"
+          className="flex items-center min-h-[44px] shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-lg"
         >
-          <div className="relative h-7 sm:h-9 w-24 sm:w-32 md:w-36">
+          <div className="relative h-9 w-20 sm:h-11 sm:w-28 md:w-32">
             <Image
               src="/assets/logos/kalyani-motors.png"
-              alt="Kalyani Motors Logo"
+              alt="Kalyani Motors"
               fill
               priority
               className="object-contain object-left"
-              sizes="(max-width: 640px) 96px, 144px"
+              sizes="(max-width: 640px) 96px, 184px"
             />
           </div>
         </Link>
 
         <div className="flex items-center gap-4 md:gap-5 shrink-0">
+          {/* Desktop-only Get App dropdown (no Get App button in header on mobile) */}
           <div
             ref={containerRef}
             className="relative hidden md:block"
@@ -122,13 +123,13 @@ export function TopBar() {
               onClick={() => setIsOpen((prev) => !prev)}
               aria-expanded={isOpen}
               aria-haspopup="true"
-              className="hidden md:inline-flex items-center justify-center gap-2 px-4 min-h-[44px] text-sm font-semibold tracking-tight text-white bg-slate-900 hover:bg-slate-800 rounded-full shadow-sm transition-transform duration-150 active:scale-[0.98] cursor-pointer"
+              className="hidden md:inline-flex items-center justify-center gap-2.5 px-5 lg:px-6 min-h-[44px] lg:min-h-[52px] text-sm font-medium tracking-tight text-on-primary bg-linear-to-r from-primary to-[#5B35D5] shadow-[0_8px_20px_-6px_rgba(113,57,237,0.5)] hover:brightness-95 rounded-full transition-transform duration-150 active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              <Smartphone className="w-3.5 h-3.5 text-slate-300 shrink-0" aria-hidden="true" />
+              <Smartphone className="w-3.5 h-3.5 text-on-primary shrink-0" aria-hidden="true" />
               <span>Get App</span>
               <ChevronDown
                 aria-hidden="true"
-                className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ${
+                className={`w-3.5 h-3.5 text-on-primary transition-transform duration-200 shrink-0 ${
                   isOpen ? 'rotate-180' : ''
                 }`}
               />
@@ -141,7 +142,7 @@ export function TopBar() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }}
                   transition={{ duration: prefersReducedMotion ? 0 : 0.15, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute right-0 top-full mt-2 w-60 sm:w-64 bg-white border border-slate-200/90 rounded-2xl shadow-[0_12px_32px_rgba(15,23,42,0.12)] p-1.5 sm:p-2 z-[70] flex flex-col gap-1"
+                  className="absolute right-0 top-full mt-2 w-60 sm:w-64 bg-surface border border-hairline rounded-[16px] p-2 z-[70] flex flex-col gap-1"
                 >
                   <div className="absolute -top-2 left-0 right-0 h-2" />
 
@@ -150,22 +151,22 @@ export function TopBar() {
                     target={APP_STORE_URL === '#' ? undefined : '_blank'}
                     rel={APP_STORE_URL === '#' ? undefined : 'noopener noreferrer'}
                     onClick={() => setIsOpen(false)}
-                    className="flex items-center justify-between p-2 sm:p-2.5 min-h-[44px] rounded-xl hover:bg-slate-50 transition-colors group cursor-pointer"
+                    className="flex items-center justify-between p-2.5 min-h-[44px] rounded-xl hover:bg-background transition-colors group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-800 group-hover:bg-slate-900 group-hover:text-white transition-colors duration-200 shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-background flex items-center justify-center text-foreground group-hover:bg-hairline group-hover:text-foreground transition-colors duration-200 shrink-0">
                         <AppleLogoIcon className="w-5 h-5 fill-current" />
                       </div>
                       <div className="flex flex-col text-left">
-                        <span className="text-[10px] font-medium text-slate-400 leading-none group-hover:text-slate-500">
+                        <span className="text-[10px] font-medium text-secondary leading-none">
                           Download on the
                         </span>
-                        <span className="text-xs font-bold text-slate-900 leading-tight mt-0.5">
+                        <span className="text-xs font-semibold text-foreground leading-tight mt-0.5">
                           App Store
                         </span>
                       </div>
                     </div>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 transition-colors shrink-0" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-secondary group-hover:text-foreground transition-colors shrink-0" />
                   </a>
 
                   <a
@@ -173,39 +174,44 @@ export function TopBar() {
                     target={PLAY_STORE_URL === '#' ? undefined : '_blank'}
                     rel={PLAY_STORE_URL === '#' ? undefined : 'noopener noreferrer'}
                     onClick={() => setIsOpen(false)}
-                    className="flex items-center justify-between p-2 sm:p-2.5 min-h-[44px] rounded-xl hover:bg-slate-50 transition-colors group cursor-pointer"
+                    className="flex items-center justify-between p-2.5 min-h-[44px] rounded-xl hover:bg-background transition-colors group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center group-hover:bg-slate-900 transition-colors duration-200 shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-background flex items-center justify-center group-hover:bg-hairline transition-colors duration-200 shrink-0">
                         <GooglePlayIcon className="w-5 h-5 shrink-0" />
                       </div>
                       <div className="flex flex-col text-left">
-                        <span className="text-[10px] font-medium text-slate-400 leading-none group-hover:text-slate-500 uppercase tracking-wide">
+                        <span className="text-[10px] font-medium text-secondary leading-none uppercase tracking-wide">
                           Get it on
                         </span>
-                        <span className="text-xs font-bold text-slate-900 leading-tight mt-0.5">
+                        <span className="text-xs font-semibold text-foreground leading-tight mt-0.5">
                           Google Play
                         </span>
                       </div>
                     </div>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 transition-colors shrink-0" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-secondary group-hover:text-foreground transition-colors shrink-0" />
                   </a>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
-          <div className="hidden md:block h-5 w-px bg-slate-300/70" />
+          <div className="h-5 md:h-7 w-px bg-foreground/15" aria-hidden="true" />
 
-          <div className="relative h-5 sm:h-7 w-24 sm:w-36 md:w-40 shrink-0">
-            <Image
-              src="/assets/logos/maruti-suzuki.png"
-              alt="Maruti Suzuki Logo"
-              fill
-              priority
-              className="object-contain object-right"
-              sizes="(max-width: 640px) 96px, 160px"
-            />
+          <div className="flex flex-col items-end shrink-0">
+            <div className="relative h-4 w-24 sm:h-5 sm:w-32 md:w-[min(13vw,184px)] md:min-w-32">
+              <Image
+                src="/assets/logos/maruti-suzuki.png"
+                alt="Maruti Suzuki"
+                fill
+                priority
+                className="object-contain object-right"
+                sizes="(max-width: 640px) 96px, 184px"
+              />
+            </div>
+            <span className="mt-0.5 text-[8px] sm:text-[10px] lg:text-[12px] font-medium tracking-[0.06em] uppercase text-foreground leading-none">
+              Authorised Dealer
+            </span>
           </div>
         </div>
       </div>
