@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSectionCrossfade } from '@/hooks/useSectionCrossfade';
 import { HeroTransitionStage } from './HeroTransitionStage';
 import type { DissolveOrigin } from './PixelDissolveOverlay';
@@ -38,9 +38,11 @@ export function PinnedStage({ whyDownloadSlot, downloadSlot }: PinnedStageProps)
     },
   });
 
+  const handledInitialHash = useRef(false);
   // Handle initial hash navigation (#features, #why-download, #store-download)
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (handledInitialHash.current) return;
+    handledInitialHash.current = true;
     const hash = window.location.hash;
     if (hash === '#features') {
       queueMicrotask(() => goToPage(1, { instant: true }));

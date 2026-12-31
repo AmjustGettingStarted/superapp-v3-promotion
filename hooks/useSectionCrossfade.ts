@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, useMotionValue, type MotionValue } from 'motion/react';
+import { useLenis } from '@/components/LenisProvider';
 
 export const STAGE_TRANSITION_DURATION = 0.8;
 export const STAGE_TRANSITION_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -60,9 +61,32 @@ export function useSectionCrossfade({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  useEffect(() => {
+  const { lenis, pause, resume } = useLenis();
+  const locked = !prefersReducedMotion && (activePage === 0 || isAnimating || isBlocked);
+
+  useLayoutEffect(() => {
     isBlockedRef.current = isBlocked;
   }, [isBlocked]);
+
+  // Keep one continuous lock across the opaque midpoint of the Start dissolve.
+  useLayoutEffect(() => {
+    if (!locked || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflowY;
+    root.style.overflowY = 'clip';
+    pause();
+    return () => {
+      root.style.overflowY = previousOverflow;
+      resume();
+    };
+  }, [locked, pause, resume]);
+
+  // Reset again when a gesture or Start begins, even if the hero was already locked.
+  useLayoutEffect(() => {
+    if (!locked || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    lenis?.scrollTo(0, { immediate: true, force: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [locked, isAnimating, isBlocked, lenis]);
 
   const stageProgress = useMotionValue<number>(initialPage);
 
@@ -150,11 +174,15 @@ export function useSectionCrossfade({
     goToPage(activePageRef.current - 1);
   }, [goToPage]);
 
+  const wheelDistance = useRef(0);
+  const lastWheelTime = useRef(0);
+
   // Wheel gesture interceptor ONLY at page top for Hero <-> Features
   useEffect(() => {
     if (prefersReducedMotion) return;
 
     const handleWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || document.documentElement.hasAttribute('data-popup-open')) return;
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
 
       const now = Date.now();
@@ -171,9 +199,20 @@ export function useSectionCrossfade({
       }
 
       // On Hero (page 0): downward scroll transitions to Features instead of skipping past Hero
-      if (activePageRef.current === 0 && e.deltaY > 12) {
+      if (activePageRef.current === 0) {
+        if (e.deltaY <= 0) {
+          wheelDistance.current = 0;
+          return;
+        }
         e.preventDefault();
-        nextPage();
+        if (now - lastWheelTime.current > 180) wheelDistance.current = 0;
+        lastWheelTime.current = now;
+        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+        wheelDistance.current += e.deltaY * unit;
+        if (wheelDistance.current >= 12) {
+          wheelDistance.current = 0;
+          nextPage();
+        }
         return;
       }
 
@@ -190,8 +229,8 @@ export function useSectionCrossfade({
       }
     };
 
-    window.addEventListener('wheel', handleWheel, { passive: false });
-    return () => window.removeEventListener('wheel', handleWheel);
+    window.addEventListener('wheel', handleWheel, { capture: true, passive: false });
+    return () => window.removeEventListener('wheel', handleWheel, true);
   }, [nextPage, prefersReducedMotion, prevPage]);
 
   // Touch swipe interceptor ONLY at page top for Hero <-> Features
@@ -209,7 +248,7 @@ export function useSectionCrossfade({
     };
 
     const handleTouchMove = (e: TouchEvent) => {
-      if (e.touches.length === 0) return;
+      if (e.touches.length !== 1 || document.documentElement.hasAttribute('data-popup-open')) return;
       const currentY = e.touches[0].clientY;
       const currentX = e.touches[0].clientX;
       const deltaY = touchStartY - currentY; // positive = swipe up = go next
@@ -231,9 +270,9 @@ export function useSectionCrossfade({
         return;
       }
 
-      if (activePageRef.current === 0 && deltaY > 25) {
+      if (activePageRef.current === 0 && deltaY > 0) {
         if (e.cancelable) e.preventDefault();
-        nextPage();
+        if (deltaY >= 25) nextPage();
       } else if (
         activePageRef.current === 1 &&
         deltaY < -25 &&
@@ -260,6 +299,7 @@ export function useSectionCrossfade({
     if (prefersReducedMotion) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (document.documentElement.hasAttribute('data-popup-open')) return;
       if (window.scrollY > 4 && activePageRef.current === 1) return;
 
       if (isAnimatingRef.current || isBlockedRef.current) {

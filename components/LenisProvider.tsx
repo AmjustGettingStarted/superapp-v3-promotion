@@ -36,6 +36,10 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
+      virtualScroll: ({ event, deltaX, deltaY }) =>
+        !event.defaultPrevented &&
+        !document.documentElement.hasAttribute('data-popup-open') &&
+        Math.abs(deltaY) >= Math.abs(deltaX),
       wheelMultiplier: 1,
       touchMultiplier: 1.8,
     });

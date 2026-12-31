@@ -40,10 +40,10 @@ export function DownloadSection() {
     <section
       id="store-download"
       aria-labelledby="download-block-heading"
-      className="download-section"
+      className="download-section z-10 grid min-h-[max(100svh,480px)] content-center border-b border-indigo/10 shadow-[0_24px_50px_-14px_rgba(22,14,53,0.12)]"
     >
       <div className="download-backdrop" aria-hidden="true" />
-      <RevealOnEnter className="relative z-10 mx-auto max-w-[1456px]">
+      <RevealOnEnter className="relative z-10 mx-auto w-full min-w-0 max-w-[1456px]">
         <header className="md:pl-[0.8%]">
           <span className="flex items-center gap-3 text-[clamp(12px,1.1vw,18px)] font-semibold uppercase tracking-[0.2em]">
             {copy.eyebrow}

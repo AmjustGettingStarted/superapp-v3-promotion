@@ -189,6 +189,33 @@ function PushToStartControl({
   );
 }
 
+function FeaturesBackdrop() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 h-full w-full select-none bg-[radial-gradient(ellipse_at_83%_12%,rgba(167,139,250,0.2),transparent_45%),radial-gradient(ellipse_at_15%_90%,#c5d7ff80,transparent_50%),linear-gradient(140deg,#F8F6FF,#EDE6FF_58%,#F5F1FF)]"
+      fill="none"
+      stroke="white"
+      strokeWidth="2"
+      strokeOpacity=".85"
+    >
+      <defs>
+        <linearGradient id="wave-light" x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#A78BFA" stopOpacity=".18" />
+          <stop offset=".55" stopColor="white" stopOpacity=".3" />
+          <stop offset="1" stopColor="#A78BFA" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M510 430 Q840 92 1450 -4 V230 Q970 90 510 430" fill="url(#wave-light)" stroke="none" />
+      <path d="M510 430 Q840 92 1450 -4 M610 333 Q850 148 1450 54" />
+      <path d="M-10 615 C280 835 1230 1020 1450 752 V940 H-10Z" fill="url(#wave-light)" />
+      <path d="M-10 774 Q400 961 840 918 T1450 815 M-10 722 Q810 1020 1450 788" strokeOpacity=".65" />
+    </svg>
+  );
+}
+
 export function HeroTransitionStage({
   stageProgress,
   activePage,
@@ -239,6 +266,37 @@ export function HeroTransitionStage({
 
   const isHeroFeaturesAnimating = isAnimating && activePage <= 1;
 
+  const features = (
+    <section
+      id="features"
+      aria-hidden={!prefersReducedMotion && activeView !== 'features'}
+      inert={!prefersReducedMotion && activeView !== 'features'}
+      className="relative z-30 flex h-[100svh] w-full flex-col justify-center overflow-hidden [--gutter:20px] sm:[--gutter:32px] lg:gap-[5svh] inert:pointer-events-none"
+    >
+      {prefersReducedMotion && <FeaturesBackdrop />}
+      <motion.div
+        style={prefersReducedMotion ? undefined : { opacity: featuresHeaderOpacity, y: featuresHeaderY }}
+        className="relative shrink-0 px-(--gutter) text-left lg:mx-auto lg:w-[87%] lg:max-w-[1320px] lg:px-0"
+      >
+        <span className="block text-xs font-semibold uppercase tracking-[0.08em] text-violet">
+          {content.features.eyebrow}
+        </span>
+        <h2 className="mt-1 text-[30px] font-semibold leading-[1.08] tracking-[-0.025em] text-indigo sm:text-[38px] lg:text-[min(3.5vw,5.8svh,54px)]">
+          {content.features.heading}
+        </h2>
+        <p className="mt-2 text-sm leading-snug text-secondary sm:text-base lg:text-[min(1.35vw,20px)]">
+          {content.features.subheading}
+        </p>
+      </motion.div>
+      <motion.div
+        style={prefersReducedMotion ? undefined : { opacity: cardsOpacity, y: cardsY }}
+        className="relative w-full shrink-0"
+      >
+        <ChapterCards isInteractive={prefersReducedMotion || isFeaturesActive} />
+      </motion.div>
+    </section>
+  );
+
   // Reduced-motion fallback: stacked studio hero + Ice Lavender Chapter Cards (normal scroll)
   if (prefersReducedMotion) {
     return (
@@ -256,26 +314,7 @@ export function HeroTransitionStage({
           />
         </section>
 
-        <section
-          id="features"
-          className="relative w-full min-h-[100svh] py-12 sm:py-16 bg-background text-foreground flex flex-col justify-center"
-        >
-          <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-8 text-left">
-            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-royal">
-              {content.features.eyebrow}
-            </span>
-            <h2 className="mt-1 text-[28px] sm:text-[36px] lg:text-[42px] font-[460] text-foreground tracking-[-0.022em] leading-[1.08]">
-              {content.features.heading}
-            </h2>
-            <p className="mt-1.5 text-base text-secondary max-w-lg">
-              {content.features.subheading}
-            </p>
-          </div>
-
-          <div className="mt-8">
-            <ChapterCards isInteractive />
-          </div>
-        </section>
+        {features}
       </>
     );
   }
@@ -286,7 +325,7 @@ export function HeroTransitionStage({
       id="hero"
       className={
         activeView === 'hero'
-          ? 'relative w-full h-[100svh] min-h-[100svh] overflow-hidden bg-background select-none'
+          ? 'relative w-full h-[100svh] min-h-[100svh] overflow-hidden bg-background select-none touch-none'
           : 'relative w-full min-h-[100svh] overflow-x-clip bg-background'
       }
       aria-label={content.hero.headline}
@@ -326,48 +365,12 @@ export function HeroTransitionStage({
           opacity: backdropOpacity,
           willChange: isHeroFeaturesAnimating ? 'transform, opacity' : 'auto',
         }}
-        className="absolute inset-0 bg-background pointer-events-none z-10 origin-center"
-      />
-
-      {/* Layer 4: Features Chapter Cards Section */}
-      <div
-        id="features"
-        aria-hidden={activeView !== 'features'}
-        inert={activeView !== 'features' ? true : undefined}
-        className={`relative z-30 w-full min-h-[100svh] flex flex-col justify-center py-10 sm:py-12 lg:py-14 ${
-          activeView === 'features' ? 'pointer-events-auto' : 'pointer-events-none'
-        }`}
+        className="pointer-events-none absolute inset-0 z-10 origin-center"
       >
-        <motion.div
-          style={{
-            opacity: featuresHeaderOpacity,
-            y: featuresHeaderY,
-            willChange: isHeroFeaturesAnimating ? 'transform, opacity' : 'auto',
-          }}
-          className="w-full max-w-[1200px] mx-auto px-5 sm:px-8 text-left select-none shrink-0"
-        >
-          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-royal">
-            {content.features.eyebrow}
-          </span>
-          <h2 className="mt-1 text-[28px] sm:text-[36px] lg:text-[42px] font-[460] text-foreground tracking-[-0.022em] leading-[1.06]">
-            {content.features.heading}
-          </h2>
-          <p className="mt-1.5 text-sm sm:text-base text-secondary max-w-lg leading-snug">
-            {content.features.subheading}
-          </p>
-        </motion.div>
+        <FeaturesBackdrop />
+      </motion.div>
 
-        <motion.div
-          style={{
-            opacity: cardsOpacity,
-            y: cardsY,
-            willChange: isHeroFeaturesAnimating ? 'transform, opacity' : 'auto',
-          }}
-          className="mt-7 sm:mt-8 lg:mt-10 w-full"
-        >
-          <ChapterCards isInteractive={isFeaturesActive} />
-        </motion.div>
-      </div>
+      {features}
 
       {dissolveOrigin && (
         <PixelDissolveOverlay

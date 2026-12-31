@@ -1,197 +1,94 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
-import { content, type ChapterCardItem, type ChapterTheme } from '@/lib/siteConfig';
-
-const THEME_STYLES: Record<ChapterTheme, string> = {
-  indigo: 'bg-indigo text-on-dark [--numeral:var(--lavender)]',
-  lavender: 'bg-lavender text-foreground [--numeral:var(--foreground)]',
-  white: 'bg-surface text-foreground ring-1 ring-inset ring-hairline [--numeral:var(--royal)]',
-  royal: 'bg-royal text-on-dark [--numeral:var(--lavender)]',
-  violet: 'bg-violet text-on-dark [--numeral:var(--ice)]',
-};
-
-function ChapterCardBody({
-  item,
-  totalCount,
-  isDesktopStaggered = false,
-  isTaller = false,
-}: {
-  item: ChapterCardItem;
-  totalCount: number;
-  isDesktopStaggered?: boolean;
-  isTaller?: boolean;
-}) {
-  const styles = THEME_STYLES[item.theme];
-  const totalStr = String(totalCount).padStart(2, '0');
-
-  return (
-    <div
-      className={`group relative overflow-hidden rounded-[20px] px-5 pt-5 pb-0 flex flex-col justify-between ${
-        styles
-      } ${
-        isDesktopStaggered
-          ? isTaller
-            ? 'h-[456px] mt-0'
-            : 'h-[416px] mt-8'
-          : 'w-[78vw] max-w-[320px] h-[440px] sm:h-[460px] shrink-0 snap-start'
-      }`}
-    >
-      <div className="relative z-10 text-left">
-        <div className="flex items-baseline gap-1.5">
-          <span
-            className="text-[46px] lg:text-[48px] font-[460] leading-none tracking-[-0.03em] tabular-nums select-none"
-            style={{
-              color: 'transparent',
-              WebkitTextStroke: '1px var(--numeral)',
-            }}
-          >
-            {item.numeral}
-          </span>
-          <span className="text-xs font-medium tabular-nums">
-            / {totalStr}
-          </span>
-        </div>
-
-        <h3
-          className="mt-3 text-[18px] lg:text-[17px] font-[540] leading-[1.2] tracking-[-0.015em]"
-        >
-          {item.title}
-        </h3>
-
-        <p className="mt-1.5 text-sm lg:text-[13px] leading-[1.4]">
-          {item.description}
-        </p>
-      </div>
-
-      {/* Bottom cropped phone: ~65% visible, bottom ~35% bleeds out of card overflow-hidden */}
-      <div className="mt-auto pt-4 flex justify-center pointer-events-none">
-        <div
-          className={`relative shrink-0 ${
-            isDesktopStaggered
-              ? 'w-[162px] xl:w-[172px] -mb-[126px] transition-transform duration-200 ease-out group-hover:-translate-y-2 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0'
-              : 'w-[192px] -mb-[142px]'
-          }`}
-        >
-          <Image
-            src={item.cardImage}
-            alt={item.title}
-            width={item.imageWidth}
-            height={item.imageHeight}
-            loading="lazy"
-            sizes={isDesktopStaggered ? '(max-width: 1280px) 162px, 172px' : '192px'}
-            className="w-full h-auto object-contain select-none"
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
+import { content } from '@/lib/siteConfig';
 
 export function ChapterCards({ isInteractive = true }: { isInteractive?: boolean }) {
   const chapters = content.features.chapters;
-  const totalCount = chapters.length;
   const stripRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // IntersectionObserver drives the 5-item progress indicator on mobile (zero scroll-position math)
-  useEffect(() => {
-    const root = stripRef.current;
-    if (!root || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const idx = Number((entry.target as HTMLElement).dataset.chapterIndex);
-            if (!Number.isNaN(idx)) {
-              setActiveIndex(idx);
-            }
-          }
-        }
-      },
-      {
-        root,
-        threshold: 0.6,
-      }
-    );
-
-    cardRefs.current.forEach((node) => {
-      if (node) observer.observe(node);
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <div className="w-full">
-      {/* Mobile / Tablet (< 1024px): Horizontal CSS scroll-snap strip with peeking next card */}
-      <div className="lg:hidden">
-        <div
-          ref={stripRef}
-          aria-label="App feature chapters"
-          className="flex overflow-x-auto snap-x snap-mandatory scroll-pl-5 pl-5 pr-[18vw] gap-[12px] no-scrollbar"
-        >
-          {chapters.map((item, idx) => (
-            <div
-              key={`mob-chapter-${item.id}`}
-              ref={(el) => {
-                cardRefs.current[idx] = el;
-              }}
-              data-chapter-index={idx}
-              className="shrink-0 snap-start"
-            >
-              <ChapterCardBody item={item} totalCount={totalCount} />
+    <div className="relative min-h-0 w-full">
+      {/* Leave enough trailing space for the last card to snap even on wide tablets. */}
+      <div
+        ref={stripRef}
+        role="group"
+        aria-label="App feature chapters"
+        onScroll={({ currentTarget: strip }) => {
+          const [first, second] = strip.children as HTMLCollectionOf<HTMLElement>;
+          const step = second.offsetLeft - first.offsetLeft;
+          if (step > 0) {
+            setActiveIndex(Math.max(0, Math.min(chapters.length - 1, Math.round(strip.scrollLeft / step))));
+          }
+        }}
+        className="relative flex snap-x snap-mandatory motion-safe:scroll-smooth gap-4 overflow-x-auto scroll-pl-(--gutter) pl-(--gutter) pr-[calc(100%_-_var(--gutter)_-_min(78vw,310px))] pt-[3svh] pb-7 no-scrollbar lg:mx-auto lg:grid lg:w-[87%] lg:max-w-[1320px] lg:grid-cols-5 lg:items-start lg:overflow-visible lg:p-0 lg:[--card-height:min(68svh,38vw,580px)]"
+      >
+        {chapters.map((item, idx) => (
+          <article
+            key={item.id}
+            className={`group relative flex h-[min(64svh,calc(100svh_-_242px),610px)] w-[78vw] max-w-[310px] shrink-0 snap-start flex-col overflow-hidden rounded-[24px] border border-white/90 bg-linear-to-b from-white/90 via-[#F6F2FF]/82 to-[#E5DBFF]/78 px-5 pt-5 shadow-[0_20px_48px_-14px_rgba(72,32,168,0.16)] ring-1 ring-lavender/25 backdrop-blur-xl even:via-[#E4F2FF]/85 even:to-[#DCE5FF]/80 lg:w-full lg:max-w-none lg:px-[min(1.45vw,22px)] lg:pt-[min(2.8svh,26px)] ${
+              idx % 2 === 0
+                ? 'lg:mt-0 lg:h-(--card-height)'
+                : 'lg:mt-8 lg:h-[calc(var(--card-height)_-_40px)]'
+            }`}
+          >
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[linear-gradient(130deg,transparent_52%,#ffffffa6_68%,#a78bfa18_68.5%,transparent_78%)] [mask-image:linear-gradient(black,transparent)]" />
+            <div className="relative shrink-0 text-left">
+              <div className="flex items-baseline gap-1.5 tabular-nums">
+                <span className="text-[38px] font-bold leading-none tracking-[-0.03em] text-royal lg:text-[42px]">
+                  {item.numeral}
+                </span>
+                <span className="text-xs font-medium text-secondary">
+                  / {String(chapters.length).padStart(2, '0')}
+                </span>
+              </div>
+              <h3 className="mt-4 text-xl font-semibold leading-[1.2] tracking-[-0.015em] text-indigo lg:text-[clamp(16px,1.43vw,22px)]">
+                {item.title}
+              </h3>
+              <p className="mt-1.5 text-[15px] leading-[1.4] text-secondary lg:text-[clamp(13px,1.12vw,17px)]">
+                {item.description}
+              </p>
             </div>
-          ))}
-        </div>
-
-        {/* 5-item progress indicator driven by IntersectionObserver */}
-        <div
-          className="mt-5 flex items-center justify-center gap-2"
-          aria-label={`Showing chapter ${activeIndex + 1} of ${totalCount}`}
-        >
-          {chapters.map((item, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <button
-                key={`prog-${item.id}`}
-                type="button"
-                tabIndex={isInteractive ? 0 : -1}
-                aria-label={`Jump to chapter ${item.numeral}: ${item.title}`}
-                aria-current={isActive ? 'step' : undefined}
-                onClick={() => {
-                  cardRefs.current[idx]?.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'nearest',
-                    inline: 'start',
-                  });
-                }}
-                className="min-h-[44px] px-1 flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-full"
-              >
-                <span
-                  className={`block h-2 rounded-full transition-[width,background-color] duration-200 ${
-                    isActive ? 'w-7 bg-primary' : 'w-2 bg-foreground/25'
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </div>
+            <Image
+              src={item.cardImage}
+              alt={item.title}
+              width={item.imageWidth}
+              height={item.imageHeight}
+              sizes="(min-width: 1024px) min(15vw, 210px), min(67vw, 268px)"
+              className="pointer-events-none relative mt-5 h-auto w-full shrink-0 select-none drop-shadow-[0_14px_26px_rgba(22,14,53,0.14)] motion-safe:transition-transform motion-safe:duration-300 lg:motion-safe:group-hover:-translate-y-2"
+            />
+          </article>
+        ))}
       </div>
 
-      {/* Desktop (>= 1024px): Staggered 5-card grid visible all at once (no carousel, no fan) */}
-      <div className="hidden lg:grid lg:grid-cols-5 lg:gap-4 xl:gap-5 lg:items-start max-w-[1200px] mx-auto px-8">
+      <div
+        className="-mt-3 flex items-center justify-center gap-2 lg:hidden"
+        role="group"
+        aria-label={`Showing chapter ${activeIndex + 1} of ${chapters.length}`}
+      >
         {chapters.map((item, idx) => (
-          <ChapterCardBody
-            key={`desk-chapter-${item.id}`}
-            item={item}
-            totalCount={totalCount}
-            isDesktopStaggered
-            isTaller={idx % 2 === 0}
-          />
+          <button
+            key={item.id}
+            type="button"
+            tabIndex={isInteractive ? 0 : -1}
+            aria-label={`Jump to chapter ${item.numeral}: ${item.title}`}
+            aria-current={idx === activeIndex ? 'step' : undefined}
+            onClick={() => {
+              const strip = stripRef.current;
+              if (!strip) return;
+              const cards = strip.children as HTMLCollectionOf<HTMLElement>;
+              strip.scrollTo({ left: cards[idx].offsetLeft - cards[0].offsetLeft });
+            }}
+            className="flex min-h-11 cursor-pointer items-center justify-center rounded-full px-1 focus-visible:ring-2 focus-visible:ring-focus"
+          >
+            <span
+              className={`block h-2 rounded-full motion-safe:transition-[width,background-color] motion-safe:duration-200 ${
+                idx === activeIndex ? 'w-7 bg-violet' : 'w-2 bg-indigo/20'
+              }`}
+            />
+          </button>
         ))}
       </div>
     </div>
